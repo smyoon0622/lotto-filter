@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.20";window.APP_BUILT="2026.11.29 22:42";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.21";window.APP_BUILT="2026.11.29 23:17";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -290,7 +290,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .memo-t tr:first-child th{background:#343a40;color:#fff;font-weight:600;white-space:normal}
 .memo-t th{background:#f8f9fa}
 .memo-t.feat td{white-space:normal}
-.memo-t.feat tr.alarm td{background:#fff3bf}.memo-t.feat .fal{font-weight:600;color:#c2410c}.memo-t.feat .fok{color:#12a150;font-weight:700}.memo-t.feat .fno{color:#c92a2a;font-weight:700}.memo-t.feat .fst{font-size:11.5px;color:#555;margin-top:3px}.memo-t.feat .fflag{font-size:12px;font-weight:700;color:#fff;background:#e8590c;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block}.memo-t.feat .fflag3{font-size:12px;font-weight:700;color:#fff;background:#2b8a3e;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block}.memo-t.feat .fflag2{font-size:11.5px;font-weight:600;color:#1c7ed6;margin-top:2px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{font-size:11.5px;background:#f1f3f5;border-radius:10px;padding:1px 8px;color:#333;white-space:nowrap}.chip i{font-style:normal;color:#888;font-size:10.5px}.chip.ch{background:#d3f9d8;color:#2b8a3e}.chip.cm{background:#ffe3e3;color:#c92a2a}.chip.cflag{background:#e8590c;color:#fff;font-weight:700}.chip.cgood{background:#2b8a3e;color:#fff;font-weight:700}.fdet{margin-top:3px;font-size:11.5px;color:#555}.fdet summary{cursor:pointer;color:#1c7ed6}.htab{border-collapse:collapse;font-size:11.5px;margin-top:3px}.htab th,.htab td{border:1px solid #e9ecef;padding:2px 5px;white-space:nowrap}.htab th{background:#f8f9fa}.htab tr.hon td{background:#ffe8cc;font-weight:600}.memo-bell{background:#f03e3e;color:#fff;border-radius:10px;padding:0 6px;margin-left:4px;font-size:12px}
+.memo-t.feat tr.alarm td{background:#fff3bf}.memo-t.feat .fal{font-weight:600;color:#c2410c}.memo-t.feat .fok{color:#12a150;font-weight:700}.memo-t.feat .fno{color:#c92a2a;font-weight:700}.memo-t.feat .fst{font-size:11.5px;color:#555;margin-top:3px}.memo-t.feat .fflag{font-size:12px;font-weight:700;color:#fff;background:#e8590c;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block}.memo-t.feat .fflag3{font-size:12px;font-weight:700;color:#fff;background:#2b8a3e;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block}.memo-t.feat .fflag2{font-size:11.5px;font-weight:600;color:#1c7ed6;margin-top:2px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{font-size:11.5px;background:#f1f3f5;border-radius:10px;padding:1px 8px;color:#333;white-space:nowrap}.chip i{font-style:normal;color:#888;font-size:10.5px}.chip.ch{background:#d3f9d8;color:#2b8a3e}.chip.cm{background:#ffe3e3;color:#c92a2a}.chip.cflag{background:#e8590c;color:#fff;font-weight:700}.chip.cgood{background:#2b8a3e;color:#fff;font-weight:700}.fdet{margin-top:3px;font-size:11.5px;color:#555}.fdet summary{cursor:pointer;color:#1c7ed6}.htab{border-collapse:collapse;font-size:11.5px;margin-top:3px}.htab th,.htab td{border:1px solid #e9ecef;padding:2px 5px;white-space:nowrap}.htab th{background:#f8f9fa}.htab tr.hon td{background:#ffe8cc;font-weight:600}.htab tr.hnear td{background:#fff9db}.memo-bell{background:#f03e3e;color:#fff;border-radius:10px;padding:0 6px;margin-left:4px;font-size:12px}
 .memo-t.feat tr:first-child th:first-child,.memo-t.feat td:first-child{white-space:nowrap;width:34px}
 .memo-t td.up{background:#d3f9d8}.memo-t td.dn{background:#ffe3e3}
 .memo-n{font-size:12px;color:#495057;padding-left:18px;line-height:1.6}
@@ -1861,6 +1861,7 @@ const WD=r=>DR[r]?DR[r].slice(0,6).slice().sort((a,b)=>a-b):null;
 const hasEnd=(w,ds)=>w.some(n=>ds.includes(n%10));
 const ovl=(a,b)=>a.filter(x=>b.includes(x));
 const missK=(t,k)=>{ const a=WD(t), b=WD(t-k); return a&&b ? ovl(a,b).length===0 : null; };
+function missRun(R,k){ let c=0; for(let t=R-1;t>k;t--){ const m=missK(t,k); if(m) c++; else break; } return c; }
 function runOf(w,len){ for(let i=0;i+len-1<w.length;i++){ let ok=true; for(let j=1;j<len;j++) if(w[i+j]!==w[i]+j){ ok=false; break; } if(ok) return w[i]; } return null; }
 // 특징별: 대상 회차 R에 해당하면 {txt, hit(추첨 후 true/false, 모르면 null)}
 function featEval(i,R){ const P=WD(R-1), W=WD(R); if(!P) return null; const H=f=>W?f(W):null;
@@ -1872,11 +1873,11 @@ function featEval(i,R){ const P=WD(R-1), W=WD(R); if(!P) return null; const H=f=
   case 4: if(P[5]===41) return {txt:`전회차 6구 41 → 이월수(${P.join(',')} 중)`, hit:H(w=>ovl(w,P).length>0)}; break;
   case 5: { const e=P.filter(n=>n===22||n===33); if(e.length) return {txt:`전회차 ${e.join('·')} → 7끝`, hit:H(w=>hasEnd(w,[7]))}; break; }
   case 6: if(P.includes(12)){ const P2=WD(R-2), miss=P2&&P2.includes(12)&&!hasEnd(P,[1,5]); return {txt:'전회차 12 → 1끝 또는 5끝'+(miss?' (지난번 멸 → 이번 필출)':''), hit:H(w=>hasEnd(w,[1,5]))}; } break;
-  case 7: { const ks=[35,187,218,349].filter(k=>missK(R-1,k)); if(ks.length) return {txt:ks.map(k=>`${k}회기(${R-k}회: ${(WD(R-k)||[]).join(',')})`).join(' / ')+' → 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
+  case 7: { const ks=[35,187,218,349].filter(k=>missRun(R,k)>=2); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
   case 8: { let st=0; for(let t=R-1;t>R-60;t--){ const a=WD(t), b=WD(t-5); if(!a||!b) break; if(ovl(a,b.slice(3)).length) break; st++; }
     if(st>=6){ const b=WD(R-5).slice(3); return {txt:`5회기 4·5·6구(${b.join(',')}) ${st}회 연속 미출 → 필출`, hit:H(w=>ovl(w,b).length>0)}; } break; }
-  case 9: { const ks=[18,20,23,56,82,94,120,152,153,164,198,264,344].filter(k=>missK(R-1,k)&&missK(R-2,k)); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')})`).join(' / ')+' 2회 연속 미출 → 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
-  case 10: { const ks=[91,107,173].filter(k=>missK(R-1,k)&&missK(R-2,k)&&missK(R-3,k)); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')})`).join(' / ')+' 3회 연속 미출 → 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
+  case 9: { const ks=[18,20,23,56,82,94,120,152,153,164,198,264,344].filter(k=>missRun(R,k)>=3); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
+  case 10: { const ks=[91,107,173].filter(k=>missRun(R,k)>=4); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
   case 11: { const a=runOf(P,3); if(a!==null){ const z=[a-1,a,a+1,a+2,a+3].filter(x=>x>=1&&x<=45); return {txt:`전회차 3연번(${a}~${a+2}) → ${z.join(',')} 중`, hit:H(w=>ovl(w,z).length>0)}; } break; }
   case 12: { const a=runOf(P,4); if(a!==null){ const z=[a,a+1,a+2,a+3]; return {txt:`전회차 4연번(${a}~${a+3}) → 그 안 숫자 2개`, hit:H(w=>ovl(w,z).length>=2)}; } break; }
   case 13: { let S=null; for(let t=R-1;t>R-200&&t>0;t--){ const a=WD(t); if(a&&a[2]<10){ S=t; break; } }
@@ -1915,12 +1916,13 @@ function featStatHtml(st){ if(!st) return '';
   return `<div class="chips">${chips}</div><details class="fdet"><summary>자세히</summary>${det}</details>`; }
 // 회기 특징(8·10·11): 회기마다 따로 — 직전까지 연속 0개(죽은) 횟수와 과거 최장
 const HOEGI_F={7:{ks:[35,187,218,349],lim:2}, 9:{ks:[18,20,23,56,82,94,120,152,153,164,198,264,344],lim:3}, 10:{ks:[91,107,173],lim:4}};
-function hoegiRows(i,R){ const {ks,lim}=HOEGI_F[i]; return ks.map(k=>{ let run=0,maxRun=0,cur=0,first=true;
-    for(let t=k+2;t<R;t++){ const m=missK(t,k); if(m===null) continue; if(m){ run++; maxRun=Math.max(maxRun,run); } else run=0; }
-    for(let t=R-1;t>k;t--){ const m=missK(t,k); if(m) cur++; else break; }
-    return {k, nums:WD(R-k)||[], cur, maxRun, alarm: cur>=lim-1, lim}; }); }
+function hoegiRows(i,R){ const {ks,lim}=HOEGI_F[i]; return ks.map(k=>{ let run=0,maxRun=0,n=0,h=0;
+    // 과거: 직전까지 lim번 이상 연속 0개였던 회차에 실제로 1개 이상 나왔는지
+    for(let t=k+2;t<R;t++){ const m=missK(t,k); if(m===null) continue; if(run>=lim){ n++; if(!m) h++; } if(m){ run++; maxRun=Math.max(maxRun,run); } else run=0; }
+    const cur=missRun(R,k);
+    return {k, nums:WD(R-k)||[], cur, maxRun, alarm: cur>=lim, near: cur===lim-1, lim, n, h, hit: DR[R]? !missK(R,k) : null}; }); }
 function hoegiHtml(i,R){ const rows=hoegiRows(i,R), lim=HOEGI_F[i].lim;
-  return `<table class="htab"><tr><th>회기</th><th>${R}회에 볼 번호</th><th>직전 연속 0개</th><th>과거 최장</th></tr>`+rows.map(r=>`<tr class="${r.alarm?'hon':''}"><td>${r.k}회기</td><td>${r.nums.join(' ')}</td><td>${r.cur?`<b>${r.cur}번</b>`:'0'}${r.alarm?' 🔔':''}</td><td>${r.maxRun}번</td></tr>`).join('')+`</table><div class="muted" style="font-size:11px">🔔 = 이미 ${lim-1}번 연속 0개라 이번에 0개면 "${lim}회 이상 미출"이 됨</div>`; }
+  return `<table class="htab"><tr><th>회기</th><th>${R}회에 볼 번호</th><th>직전 연속 0개</th><th>과거 최장</th><th>${lim}번↑ 0개 다음 회차</th></tr>`+rows.map(r=>`<tr class="${r.alarm?'hon':r.near?'hnear':''}"><td>${r.k}회기</td><td>${r.nums.join(' ')}</td><td>${r.cur?`<b>${r.cur}번</b>`:'0'}${r.alarm?' 🔔':''}${r.alarm&&r.hit!==null?(r.hit?' <span class="fok">✓</span>':' <span class="fno">✗</span>'):''}</td><td>${r.maxRun}번</td><td>${r.n?`${r.h}/${r.n} 나옴(${pc(r.h,r.n)})`:'-'}</td></tr>`).join('')+`</table><div class="muted" style="font-size:11px">🔔 = 직전까지 ${lim}번 이상 연속 0개 → 이번 회차에 나올 차례 · 연한 색 = ${lim-1}번 연속 0개(이번에도 0개면 다음 회차 🔔)</div>`; }
 function featAlarms(R){ const out=[]; FEATS.forEach((_,i)=>{ if(!featChecked(i)) return; const e=featEval(i,R); if(e) out.push({i,...e}); }); return out; }
 function renderFeats(){ const box=$('featBox'); if(!box) return;
   box.innerHTML=`<table class="memo-t feat"><tr><th>알림</th><th>구분</th><th>내용</th><th>${R}회 해당</th></tr>`+FEATS.map((f,i)=>{ const on=featChecked(i), e=on?featEval(i,R):null;
