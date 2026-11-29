@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.22";window.APP_BUILT="2026.11.29 23:26";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.23";window.APP_BUILT="2026.11.30 05:13";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -263,7 +263,7 @@ tr:hover .pin,.pin:focus{opacity:.7}
 .vspacer{position:relative}
 .vrow{position:absolute;left:0;right:0;height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;border-bottom:1px solid #eef0f3}
 .vrow.sel{background:#eef4ff}
-.vrow{transition:transform .08s,box-shadow .08s}.vrow:hover{z-index:3;background:#fff !important;transform:translateY(-2px) scale(1.012);box-shadow:0 8px 18px rgba(22,33,58,.30),0 0 0 1px #7aa2e3,inset 4px 0 0 #2f6fe0;border-radius:6px}
+.vrow{transition:transform .08s,box-shadow .08s;cursor:pointer;user-select:none}.vrow:hover{z-index:3;background:#fff !important;transform:translateY(-2px) scale(1.012);box-shadow:0 8px 18px rgba(22,33,58,.30),0 0 0 1px #7aa2e3,inset 4px 0 0 #2f6fe0;border-radius:6px}
 .vrow .vno{width:64px;color:var(--sub);font-family:"JetBrains Mono",monospace;font-size:12px;text-align:right}
 .vrow .balls{flex:1}
 .game{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;background:#fbfcfd}
@@ -1308,6 +1308,9 @@ function selReset(){ SEL.res=RES; SEL.view=VIEW; SEL.all=false; SEL.x.clear(); s
 const isSel=i=>SEL.all ? !SEL.x.has(i) : SEL.x.has(i);
 const selCount=()=>{ if(!RES) return 0; const n=viewN(); return SEL.all ? n-SEL.x.size : SEL.x.size; };
 function selInfo(){ const el=$('selInfo'); if(!el) return; const c=selCount(); el.textContent = RES&&viewN() ? (c?`${c.toLocaleString()}개 선택 · 선택한 것만 내보냄`:'선택 없음 · 내보내면 전체') : ''; }
+// 줄 아무 곳이나 누르면 그 줄 체크박스를 켜고 끔 (체크박스 자체를 누른 경우는 원래대로)
+$('vlist').addEventListener('click', e=>{ if(e.target.classList&&e.target.classList.contains('vchk')) return; const row=e.target.closest('.vrow'); if(!row) return;
+  const cb=row.querySelector('.vchk'); if(!cb) return; cb.checked=!cb.checked; cb.dispatchEvent(new Event('change',{bubbles:true})); });
 $('vlist').addEventListener('change', e=>{ const i=e.target.dataset.vi; if(i===undefined) return; const n=+i;
   if(SEL.all===e.target.checked) SEL.x.delete(n); else SEL.x.add(n);
   e.target.closest('.vrow').classList.toggle('sel', e.target.checked); selInfo(); });
