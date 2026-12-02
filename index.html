@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.23";window.APP_BUILT="2026.11.30 05:13";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.24";window.APP_BUILT="2026.12.02 23:55";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -403,7 +403,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
       <span>한 장(5게임) 숫자</span><span class="range"><input type="number" id="tkS0" value="2" min="0" max="6">-<input type="number" id="tkS1" value="4" min="0" max="6"></span>
       <span>전체 게임 숫자</span><span class="range"><input type="number" id="tkA0" value="5" min="0" max="6">-<input type="number" id="tkA1" value="6" min="0" max="6"></span>
     </div>
-    <div class="meta"><button class="small primary" id="btnTicketAdd">조건 추가하기</button><button class="small" id="btnTicketSave">저장</button><span class="muted" id="ticketSum"></span></div>
+    <div class="meta"><button class="small primary" id="btnTicketAdd">조건 추가하기</button><button class="small" id="btnTicketSave" title="게임별 번호만 저장합니다 (사진은 저장 안 함)">💾 번호 저장</button><span class="muted" id="ticketSum"></span></div>
+    <div class="row" style="gap:6px;margin-top:6px;font-size:12.5px"><span class="muted">저장된 번호</span><select id="tkLoadSel" style="max-width:230px"></select><button class="small" id="btnTkLoad">가져오기</button><span class="muted" id="tkSaved" style="font-size:12px"></span></div>
   </div>
 </div>
   <div class="cards-h" style="margin-top:18px">자동 생성 필터</div>
@@ -767,7 +768,7 @@ function renderSticky(){
   $('btnMemo').onclick=()=>memoOpen(!$('memo').classList.contains('on'));
   const s=$('stickySel'); s.value=String(R); s.onchange=()=>{ setRound(+s.value); };
 }
-function loadTicketText(){ $('ticketText').value=(ST.ticketText&&ST.ticketText[R])||''; $('ticketSum').textContent=''; $('ticketMsg').textContent=''; if($('ticketText').value) parseTickets(true); }
+function loadTicketText(){ $('ticketText').value=(ST.ticketText&&ST.ticketText[R])||''; $('ticketSum').textContent=''; $('ticketMsg').textContent=''; if($('ticketText').value) parseTickets(true); if(typeof renderTkSaved==='function') renderTkSaved(); }
 function dropResultConds(){ const before=ST.conds.length; ST.conds=ST.conds.filter(c=>c.src==='base'||c.src==='manual'); loadTicketText(); if(ST.conds.length!==before){ save(); toast('회차가 바뀌어 결과 조합·구매 용지 조건을 지웠습니다 (베이스·직접 추가 조건은 그대로)'); } renderTicketState(); }
 function setRound(r){ if(r===R) return; R=r; dropResultConds(); renderAll(); if(RES) renderRank(); renderRoundInfo(); renderConds(); if(typeof renderRs==='function') renderRs(); }
 function renderAll(){ renderTop(); renderCards(); renderFS(); renderSticky(); if(typeof renderSlip==='function' && $('slip')) renderSlip(); }
@@ -1525,7 +1526,8 @@ $('btnTicketRead').addEventListener('click', async ()=>{
     }catch(e){ fail++; blocks.push(`# ${f.name}: 읽기 실패 (${e.message||e})`); }
   }
   $('ticketText').value=(exist?exist+'\n\n':'')+blocks.join('\n\n');
-  $('ticketMsg').textContent=`사진 ${ok}장 읽음${fail?`, ${fail}장 실패`:''} · 번호를 확인한 뒤 "조건 추가하기"를 누르세요`;
+  if(ok) saveTicketText();
+  $('ticketMsg').textContent=`사진 ${ok}장 읽음${fail?`, ${fail}장 실패`:''}${ok?` · 게임 번호를 ${R}회에 자동 저장했습니다(사진은 저장 안 함)`:''} · 번호를 확인한 뒤 "조건 추가하기"를 누르세요`;
   btn.disabled=false; parseTickets(true);
 });
 function parseTickets(quiet){
@@ -1540,9 +1542,19 @@ function parseTickets(quiet){
   return {tickets, errs};
 }
 $('ticketText').addEventListener('change', ()=>parseTickets(true));
-function saveTicketText(){ ST.ticketText=ST.ticketText||{}; const v=$('ticketText').value; if(v.trim()) ST.ticketText[R]=v; else delete ST.ticketText[R]; save(); }
+function saveTicketText(){ ST.ticketText=ST.ticketText||{}; const v=$('ticketText').value; if(v.trim()) ST.ticketText[R]=v; else delete ST.ticketText[R]; save(); renderTkSaved(); }
+// 저장된 회차별 게임 번호 목록 (다른 회차 번호를 가져와 재활용)
+function tkGames(txt){ return (txt||'').split('\n').filter(l=>{ const s=l.trim(); if(!s||s.startsWith('#')) return false; const g=(s.match(/\d+/g)||[]).map(Number); return g.length===6&&g.every(x=>x>=1&&x<=45); }).length; }
+function renderTkSaved(){ const sel=$('tkLoadSel'); if(!sel) return; const T=ST.ticketText||{}; const ks=Object.keys(T).map(Number).filter(k=>T[k]&&T[k].trim()).sort((a,b)=>b-a);
+  sel.innerHTML = ks.length ? ks.map(k=>`<option value="${k}">${k}회 · ${tkGames(T[k])}게임${k===R?' (이 회차)':''}</option>`).join('') : '<option value="">저장된 번호 없음</option>';
+  const cur=T[R]; $('tkSaved').textContent = cur&&cur.trim() ? `${R}회 번호 저장됨 (${tkGames(cur)}게임)` : ''; }
+$('btnTkLoad').addEventListener('click', ()=>{ const r=+$('tkLoadSel').value, T=ST.ticketText||{}; if(!r||!T[r]) return toast('가져올 번호가 없습니다');
+  if(r===R) return toast('이 회차 번호는 이미 위 칸에 있습니다');
+  const ex=$('ticketText').value.trim(); const body=T[r].replace(/^#\s*용지/gm,'# '+r+'회 용지');
+  $('ticketText').value=(ex?ex+'\n\n':'')+body; saveTicketText(); parseTickets(true);
+  toast(`${r}회 저장 번호 ${tkGames(T[r])}게임을 가져와 ${R}회에 저장했습니다`); });
 { let tm=null; $('ticketText').addEventListener('input', ()=>{ clearTimeout(tm); tm=setTimeout(saveTicketText,500); }); }
-$('btnTicketSave').addEventListener('click', ()=>{ saveTicketText(); parseTickets(false); toast(`${R}회 구매 용지를 이 기기 브라우저에 저장했습니다`); });
+$('btnTicketSave').addEventListener('click', ()=>{ saveTicketText(); parseTickets(false); toast(`${R}회 게임 번호를 이 기기 브라우저에 저장했습니다 (사진은 저장 안 함)`); });
 // 브라우저가 저장공간을 임의로 비우지 않도록 요청 (지원하는 브라우저만)
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist(); }); }catch(e){}
 $('btnTicketAdd').addEventListener('click', ()=>{
@@ -2011,7 +2023,7 @@ $('btnRsDel').addEventListener('click', ()=>{ const r=+$('rsSel').value; if(!ST.
   if(b.dataset.armed!=String(r)){ b.dataset.armed=String(r); toast(`${r}회 저장본을 지우려면 한 번 더 누르세요`); setTimeout(()=>{ delete b.dataset.armed; },4000); return; }
   delete b.dataset.armed; delete ST.rsaves[r]; save(); renderRs(); toast(`${r}회 저장본을 지웠습니다`); });
 /* ---------- init ---------- */
-R = latest()+1; loadTicketText();
+R = latest()+1; loadTicketText(); renderTkSaved();
 recomputeBT();
 if(ST.conds.some(c=>c.src==='base' && (c.live || !c.fid))){ ST.conds=ST.conds.filter(c=>c.src!=='base'); refreshBase(true); }
 renderAll();
