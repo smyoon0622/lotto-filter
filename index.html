@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.24";window.APP_BUILT="2026.12.02 23:55";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.25";window.APP_BUILT="2026.12.05 01:52";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -290,7 +290,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .memo-t tr:first-child th{background:#343a40;color:#fff;font-weight:600;white-space:normal}
 .memo-t th{background:#f8f9fa}
 .memo-t.feat td{white-space:normal}
-.memo-t.feat tr.alarm td{background:#fff3bf}.memo-t.feat .fal{font-weight:600;color:#c2410c}.memo-t.feat .fok{color:#12a150;font-weight:700}.memo-t.feat .fno{color:#c92a2a;font-weight:700}.memo-t.feat .fst{font-size:11.5px;color:#555;margin-top:3px}.memo-t.feat .fflag{font-size:12px;font-weight:700;color:#fff;background:#e8590c;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block}.memo-t.feat .fflag3{font-size:12px;font-weight:700;color:#fff;background:#2b8a3e;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block}.memo-t.feat .fflag2{font-size:11.5px;font-weight:600;color:#1c7ed6;margin-top:2px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{font-size:11.5px;background:#f1f3f5;border-radius:10px;padding:1px 8px;color:#333;white-space:nowrap}.chip i{font-style:normal;color:#888;font-size:10.5px}.chip.ch{background:#d3f9d8;color:#2b8a3e}.chip.cm{background:#ffe3e3;color:#c92a2a}.chip.cflag{background:#e8590c;color:#fff;font-weight:700}.chip.cgood{background:#2b8a3e;color:#fff;font-weight:700}.fdet{margin-top:3px;font-size:11.5px;color:#555}.fdet summary{cursor:pointer;color:#1c7ed6}.htab{border-collapse:collapse;font-size:11.5px;margin-top:3px}.htab th,.htab td{border:1px solid #e9ecef;padding:2px 5px;white-space:nowrap}.htab th{background:#f8f9fa}.htab tr.hon td{background:#ffe8cc;font-weight:600}.htab tr.hnear td{background:#fff9db}.myform{border:1px dashed #adb5bd;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}.myform .mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.myform select{max-width:100%}.memo-bell{background:#f03e3e;color:#fff;border-radius:10px;padding:0 6px;margin-left:4px;font-size:12px}
+.memo-t.feat tr.alarm td{background:#fff3bf}.memo-t.feat .fal{font-weight:600;color:#c2410c}.memo-t.feat .fok{color:#12a150;font-weight:700}.memo-t.feat .fno{color:#c92a2a;font-weight:700}.memo-t.feat .fst{font-size:11.5px;color:#555;margin-top:3px}.memo-t.feat .fflag{font-size:12px;font-weight:700;color:#fff;background:#e8590c;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block}.memo-t.feat .fflag3{font-size:12px;font-weight:700;color:#fff;background:#2b8a3e;border-radius:5px;padding:2px 6px;margin-top:3px;display:inline-block}.memo-t.feat .fflag2{font-size:11.5px;font-weight:600;color:#1c7ed6;margin-top:2px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{font-size:11.5px;background:#f1f3f5;border-radius:10px;padding:1px 8px;color:#333;white-space:nowrap}.chip i{font-style:normal;color:#888;font-size:10.5px}.chip.ch{background:#d3f9d8;color:#2b8a3e}.chip.cm{background:#ffe3e3;color:#c92a2a}.chip.cflag{background:#e8590c;color:#fff;font-weight:700}.chip.cgood{background:#2b8a3e;color:#fff;font-weight:700}.fdet{margin-top:3px;font-size:11.5px;color:#555}.fdet summary{cursor:pointer;color:#1c7ed6}.htab{border-collapse:collapse;font-size:11.5px;margin-top:3px}.htab th,.htab td{border:1px solid #e9ecef;padding:2px 5px;white-space:nowrap}.htab th{background:#f8f9fa}.htab tr.hon td{background:#ffe8cc;font-weight:600}.htab tr.hnear td{background:#fff9db}.myform{border:1px dashed #adb5bd;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}.myform .mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.myform select{max-width:100%}.icnt{display:inline-block;min-width:34px;text-align:right;font-size:12px;color:#1c7ed6}.memo-bell{background:#f03e3e;color:#fff;border-radius:10px;padding:0 6px;margin-left:4px;font-size:12px}
 .memo-t.feat tr:first-child th:first-child,.memo-t.feat td:first-child{white-space:nowrap;width:34px}
 .memo-t td.up{background:#d3f9d8}.memo-t td.dn{background:#ffe3e3}
 .memo-n{font-size:12px;color:#495057;padding-left:18px;line-height:1.6}
@@ -524,9 +524,10 @@ let SAVE_WARNED=false;
 // large bundles (over ~1.5MB) live in IndexedDB instead of localStorage
 const IDB={ db:null, saved:new WeakSet(),
   open(){ if(this.p) return this.p; this.p=new Promise(res=>{ try{ const r=indexedDB.open('lottoBaseFilter',1); r.onupgradeneeded=()=>r.result.createObjectStore('blobs'); r.onsuccess=()=>{ this.db=r.result; res(this.db); }; r.onerror=()=>res(null); }catch(e){ res(null); } }); return this.p; },
-  async put(k,v){ const db=await this.open(); if(!db) return; try{ db.transaction('blobs','readwrite').objectStore('blobs').put(v,k); }catch(e){} },
+  async put(k,v){ const db=await this.open(); if(!db) return; return new Promise(res=>{ try{ const tx=db.transaction('blobs','readwrite'); tx.oncomplete=()=>res(true); tx.onerror=tx.onabort=()=>res(false); tx.objectStore('blobs').put(v,k); }catch(e){ res(false); } }); },
+  async del(k){ const db=await this.open(); if(!db) return; try{ db.transaction('blobs','readwrite').objectStore('blobs').delete(k); }catch(e){} },
   async get(k){ const db=await this.open(); if(!db) return null; return new Promise(res=>{ try{ const q=db.transaction('blobs').objectStore('blobs').get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }catch(e){ res(null); } }); },
-  async prune(keep){ const db=await this.open(); if(!db) return; try{ const st=db.transaction('blobs','readwrite').objectStore('blobs'); const q=st.getAllKeys(); q.onsuccess=()=>q.result.forEach(k=>{ if(!keep.has(k)) st.delete(k); }); }catch(e){} } };
+  async prune(keep){ const db=await this.open(); if(!db) return; try{ const st=db.transaction('blobs','readwrite').objectStore('blobs'); const q=st.getAllKeys(); q.onsuccess=()=>q.result.forEach(k=>{ if(!keep.has(k) && String(k)[0]==='c') st.delete(k); }); }catch(e){} } };
 function save(){ try { const big=new Set();
   (ST.conds||[]).forEach(c=>{ if(c.combos instanceof Uint8Array && c.combos.length>1500000){ const k='c'+c.id; big.add(k); if(!IDB.saved.has(c.combos)){ IDB.saved.add(c.combos); IDB.put(k,c.combos); } } });
   if(big.size || save.hadBig) { IDB.prune(big); save.hadBig=big.size>0; }
@@ -1027,7 +1028,7 @@ function renderConds(){
     <td><button class="small" data-del="${i}">삭제</button></td></tr>`;
     if(bd && open){ const it = c.combos ? (()=>{ const a=[], m=Math.min(c.combos.length/6,300); for(let j=0;j<m;j++) a.push({min:c.min,max:c.max,nums:Array.from(c.combos.subarray(j*6,j*6+6)),name:c.name+(j+1)}); a.length0=c.combos.length/6; return a; })() : bundleItems(c), lim=Math.min(it.length,300);
       let lines=''; for(let j=0;j<lim;j++){ const x=it[j];
-        lines += true ? `<div><input type="number" data-ii="${j}" data-ik="min" value="${x.min}" min="0" max="6">-<input type="number" data-ii="${j}" data-ik="max" value="${x.max}" min="0" max="6"> <input type="text" class="numsin" data-ii="${j}" data-ik="nums" value="${x.nums.join(',')}" style="width:auto;min-width:200px;max-width:420px"> <span class="muted">#${x.name}</span></div>`
+        lines += true ? `<div><input type="number" data-ii="${j}" data-ik="min" value="${x.min}" min="0" max="6">-<input type="number" data-ii="${j}" data-ik="max" value="${x.max}" min="0" max="6"> <input type="text" class="numsin" data-ii="${j}" data-ik="nums" value="${x.nums.join(',')}" style="width:auto;min-width:200px;max-width:420px"> <b class="icnt">${x.nums.length}개</b> <span class="muted">#${x.name}</span></div>`
                          : `<div>${x.min}-${x.max} ${x.nums.join(',')} <span class="muted">#${x.name}</span></div>`; }
       tr += `<tr class="detail" data-i="${i}"><td colspan="7"><div class="reply"><div class="muted" style="font-size:12px;margin-bottom:4px">「${c.name}」의 세부 조건 · 범위와 숫자를 바로 고칠 수 있습니다</div><div class="detail-list">${lines}${(it.length0||it.length)>lim?`<div class="muted">… 외 ${((it.length0||it.length)-lim).toLocaleString()}개 (전체는 "조건 텍스트 복사"로 확인)</div>`:''}</div></div></td></tr>`; }
     return tr; }).join('');
@@ -1365,6 +1366,7 @@ $('btnRun').addEventListener('click', ()=>{
     $('resCount').textContent=m.total.toLocaleString()+'개'; $('resCost').textContent=`모두 구매 시 ${wonText(m.total*1000)} (1게임 1,000원)`;
     $('resInfo').textContent=`전체 8,145,060개 중 ${(m.total/8145060*100).toFixed(3)}% 남음 · 조건 ${(conds.length+six.length+packN).toLocaleString()}개 + 필터설정 ${names.length}개 · ${((performance.now()-t0)/1000).toFixed(1)}초`+(m.total>m.data.length/6?` · 앞 ${(m.data.length/6).toLocaleString()}개만 보관`:'');
     renderVList(); renderRank(); renderGrpInfo(); renderRoundInfo(); autoDiag();
+    saveLastRes();
   };
   const sc=slipCfg(runRound); cfg.ex=sc.ex; cfg.fx=sc.fx;
   worker.postMessage({conds, six, packs, setPacks, fs:cfg, cap:8145060, win: DR[runRound] ? DR[runRound].slice(0,7) : null});
@@ -1537,7 +1539,8 @@ function parseTickets(quiet){
       if(g.length!==6||new Set(g).size!==6||g.some(x=>x<1||x>45)) errs.push(`"${s}" → 1~45 서로 다른 숫자 6개가 아닙니다`); else games.push(g.sort((a,b)=>a-b)); });
     if(games.length) tickets.push(games); });
   const ng=tickets.reduce((a,t)=>a+t.length,0);
-  $('ticketSum').textContent=tickets.length?`용지 ${tickets.length}장 · ${ng}게임`+(errs.length?` · 오류 ${errs.length}줄`:''):'';
+  const per=tickets.map(t=>new Set(t.flat()).size), allN=new Set(tickets.flat(2)).size;
+  $('ticketSum').textContent=tickets.length?`용지 ${tickets.length}장 · ${ng}게임 · 한 줄(게임) 6개 · 용지별 숫자 ${per.join('·')}개 · 전체 숫자 ${allN}개`+(errs.length?` · 오류 ${errs.length}줄`:''):'';
   if(errs.length && !quiet) $('ticketMsg').textContent=errs.slice(0,3).join(' / ');
   return {tickets, errs};
 }
@@ -1868,13 +1871,34 @@ function standaloneInit(){
       location.reload(); };
   }).catch(()=>{});
 }
-function exportState(){ return JSON.stringify({app:'lotto-base-filter', ver:window.APP_VERSION, saved:new Date().toISOString(), state:ST}, (k,v)=> v instanceof Uint8Array ? {__u8:u8ToB64(v)} : v); }
-$('btnBackup').addEventListener('click', ()=>{ const blob=new Blob([exportState()],{type:'application/json'}); const a=document.createElement('a');
-  const d=new Date(); a.href=URL.createObjectURL(blob); a.download=`로또필터_설정_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`; document.body.appendChild(a); a.click(); a.remove(); toast('설정 파일을 저장했습니다'); });
-$('fileRestore').addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
-  r.onload=()=>{ try{ const js=JSON.parse(r.result); if(!js.state) throw new Error('설정 파일이 아닙니다'); localStorage.setItem(KEY, JSON.stringify(js.state)); toast('설정을 불러왔습니다. 다시 엽니다'); setTimeout(()=>location.reload(),600); }
-    catch(err){ toast('불러오기 실패: '+err.message); } }; r.readAsText(f,'utf-8'); });
-
+// 백업 파일: 화면 상태 전부(조건·결과조합 묶음·직접추가·메모·저장본) + 마지막 결과 목록까지
+const TA={Uint8Array,Uint16Array,Uint32Array,Int32Array,Float32Array,Float64Array};
+function packRep(k,v){ if(v instanceof Uint8Array) return {__u8:u8ToB64(v)};
+  for(const n in TA){ if(n!=='Uint8Array' && v instanceof TA[n]) return {__ta:n, b:u8ToB64(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))}; }
+  if(v instanceof Set) return {__set:[...v]}; if(v instanceof Map) return {__map:[...v]}; return v; }
+function packRev(k,v){ if(v&&typeof v==='object'&&!Array.isArray(v)){ if(v.__u8!==undefined) return b64ToU8(v.__u8);
+  if(v.__ta){ const u=b64ToU8(v.b); return new TA[v.__ta](u.buffer); } if(v.__set) return new Set(v.__set); if(v.__map) return new Map(v.__map); } return v; }
+function resPack(){ return RES ? {total:RES.total, data:RES.data, round:RES.round, snap:RES.snap, watchIdx:RES.watchIdx, ranks:RES.ranks, info:$('resInfo').textContent} : null; }
+function saveLastRes(){ const r=resPack(); if(r) IDB.put('lastRes', r); }
+function showRes(v){ RES={total:v.total, data:v.data, round:v.round, snap:v.snap, watchIdx:v.watchIdx, ranks:v.ranks}; INV=null;
+  $('resCount').textContent=v.total.toLocaleString()+'개'; $('resCost').textContent=`모두 구매 시 ${wonText(v.total*1000)} (1게임 1,000원)`;
+  $('resInfo').textContent=(v.info||'')+' · 저장된 결과'; $('prog').style.width='100%';
+  renderVList(); renderRank(); renderGrpInfo(); renderRoundInfo(); }
+function exportState(){ return JSON.stringify({app:'lotto-base-filter', ver:window.APP_VERSION, saved:new Date().toISOString(), state:ST, res:resPack(), round:R}, packRep); }
+$('btnBackup').addEventListener('click', ()=>{ if(ST.conds.some(c=>c.loading)) return toast('큰 조건 묶음을 불러오는 중입니다. 잠시 후 다시 눌러 주세요');
+  const blob=new Blob([exportState()],{type:'application/json'}); const a=document.createElement('a');
+  const d=new Date(), p2=x=>String(x).padStart(2,'0'); a.href=URL.createObjectURL(blob); a.download=`로또필터_설정_${R}회_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.json`; document.body.appendChild(a); a.click(); a.remove();
+  const mb=blob.size/1048576; toast(`설정 파일을 저장했습니다 (${mb<1?Math.ceil(blob.size/1024)+'KB':mb.toFixed(1)+'MB'} · 조건 ${ST.conds.length}개${RES?` · 결과 ${RES.total.toLocaleString()}개 포함`:''})`); });
+$('fileRestore').addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); toast('설정 파일을 읽는 중…');
+  r.onload=async ()=>{ try{ const js=JSON.parse(r.result, packRev); if(!js.state) throw new Error('설정 파일이 아닙니다');
+      Object.keys(ST).forEach(k=>delete ST[k]); Object.assign(ST, js.state); (ST.conds||[]).forEach(c=>{ delete c.loading; });
+      if(js.round) ST.lastRound=js.round;
+      save(); await new Promise(res=>setTimeout(res,300));
+      const big=(ST.conds||[]).filter(c=>c.combos instanceof Uint8Array && c.combos.length>1500000);
+      for(const c of big) await IDB.put('c'+c.id, c.combos);
+      if(js.res) await IDB.put('lastRes', js.res); else await IDB.del('lastRes');
+      toast('설정을 불러왔습니다. 다시 엽니다'); setTimeout(()=>location.reload(),500); }
+    catch(err){ toast('불러오기 실패: '+err.message); } }; r.readAsText(f,'utf-8'); e.target.value=''; });
 
 /* ---------- 로또특징 알림 ---------- */
 const FEATS=["전회차 21번 다음 3끝 번호 85%이상 필출", "0,9끝 나오면 다음회차 28이 나올 가능성 90%이상 9끝이 확률이 더 좋음", "60회기 3구 끝수가 다다음회차에 나옴", "42가 6구로 나오면 다음회차 1끝수 나옴(약함)", "6구에 41번이 나오면 이월수가 반드시 있음", "쌍둥이수 22,33 다음회차 7끝 번호 80% 이상 필출", "12번 뒤 다음회차는 5끝 또는 1끝 출, 2회 이상 멸 없음", "35,187,218,349 회기는 2회기 이상 죽지 않음", "5회기 4,5,6구는 6회이상 미출후 필출", "18,20, 23, 56, 82, 94, 120, 152, 153, 164, 198, 264, 344회 3회이상 미출 없음", "91,107,173회기 4회이상 미출 없음", "3연번 후 이월수 또는 이웃수 나옴(3연번내)", "4연번 후 연번내 2개수", "1,2,3구 단수 후 나오는 10이상 1구 다음회수는 1,2,3구중에 나옴", "xx년 2월 8일 이월 필수는 1159회에서 나옴", "42번 2연속후 1,5끝수 필출"];
@@ -2023,7 +2047,7 @@ $('btnRsDel').addEventListener('click', ()=>{ const r=+$('rsSel').value; if(!ST.
   if(b.dataset.armed!=String(r)){ b.dataset.armed=String(r); toast(`${r}회 저장본을 지우려면 한 번 더 누르세요`); setTimeout(()=>{ delete b.dataset.armed; },4000); return; }
   delete b.dataset.armed; delete ST.rsaves[r]; save(); renderRs(); toast(`${r}회 저장본을 지웠습니다`); });
 /* ---------- init ---------- */
-R = latest()+1; loadTicketText(); renderTkSaved();
+R = latest()+1; if(ST.lastRound){ if(ST.lastRound<=latest()+1 && ST.lastRound>1) R=ST.lastRound; delete ST.lastRound; } loadTicketText(); renderTkSaved();
 recomputeBT();
 if(ST.conds.some(c=>c.src==='base' && (c.live || !c.fid))){ ST.conds=ST.conds.filter(c=>c.src!=='base'); refreshBase(true); }
 renderAll();
@@ -2033,6 +2057,7 @@ renderRs();
 btInit();
 renderSlip();
 if(window.STANDALONE) standaloneInit();
+IDB.get('lastRes').then(v=>{ if(v && v.data && !RES){ try{ showRes(v); }catch(e){} } });
 </script>
 </body>
 </html>
