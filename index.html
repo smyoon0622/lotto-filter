@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.27";window.APP_BUILT="2026.12.08 23:25";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.28";window.APP_BUILT="2026.12.08 23:58";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -1922,11 +1922,11 @@ function featEval(i,R){ if(i>=FEATS.length) return myEval(ST.myFeats[i-FEATS.len
   case 4: if(P[5]===41) return {txt:`전회차 6구 41 → 이월수(${P.join(',')} 중)`, hit:H(w=>ovl(w,P).length>0)}; break;
   case 5: { const e=P.filter(n=>n===22||n===33); if(e.length) return {txt:`전회차 ${e.join('·')} → 7끝`, hit:H(w=>hasEnd(w,[7]))}; break; }
   case 6: if(P.includes(12)){ const P2=WD(R-2), miss=P2&&P2.includes(12)&&!hasEnd(P,[1,5]); return {txt:'전회차 12 → 1끝 또는 5끝'+(miss?' (지난번 멸 → 이번 필출)':''), hit:H(w=>hasEnd(w,[1,5]))}; } break;
-  case 7: { const ks=[35,187,218,349].filter(k=>missRun(R,k)>=2); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
+  case 7: { const ks=[35,187,218,349].filter(k=>missRun(R,k)===2); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
   case 8: { let st=0; for(let t=R-1;t>R-60;t--){ const a=WD(t), b=WD(t-5); if(!a||!b) break; if(ovl(a,b.slice(3)).length) break; st++; }
     if(st>=6){ const b=WD(R-5).slice(3); return {txt:`5회기 4·5·6구(${b.join(',')}) ${st}회 연속 미출 → 필출`, hit:H(w=>ovl(w,b).length>0)}; } break; }
-  case 9: { const ks=[18,20,23,56,82,94,120,152,153,164,198,264,344].filter(k=>missRun(R,k)>=3); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
-  case 10: { const ks=[91,107,173].filter(k=>missRun(R,k)>=4); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
+  case 9: { const ks=[18,20,23,56,82,94,120,152,153,164,198,264,344].filter(k=>missRun(R,k)===3); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
+  case 10: { const ks=[91,107,173].filter(k=>missRun(R,k)===4); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
   case 11: { const a=runOf(P,3); if(a!==null){ const z=[a-1,a,a+1,a+2,a+3].filter(x=>x>=1&&x<=45); return {txt:`전회차 3연번(${a}~${a+2}) → ${z.join(',')} 중`, hit:H(w=>ovl(w,z).length>0)}; } break; }
   case 12: { const a=runOf(P,4); if(a!==null){ const z=[a,a+1,a+2,a+3]; return {txt:`전회차 4연번(${a}~${a+3}) → 그 안 숫자 2개`, hit:H(w=>ovl(w,z).length>=2)}; } break; }
   case 13: { let S=null; for(let t=R-1;t>R-200&&t>0;t--){ const a=WD(t); if(a&&a[2]<10){ S=t; break; } }
@@ -1966,12 +1966,12 @@ function featStatHtml(st){ if(!st) return '';
 // 회기 특징(8·10·11): 회기마다 따로 — 직전까지 연속 0개(죽은) 횟수와 과거 최장
 const HOEGI_F={7:{ks:[35,187,218,349],lim:2}, 9:{ks:[18,20,23,56,82,94,120,152,153,164,198,264,344],lim:3}, 10:{ks:[91,107,173],lim:4}};
 function hoegiRows(i,R){ const {ks,lim}=HOEGI_F[i]; return ks.map(k=>{ let run=0,maxRun=0,n=0,h=0;
-    // 과거: 직전까지 lim번 이상 연속 0개였던 회차에 실제로 1개 이상 나왔는지
-    for(let t=k+2;t<R;t++){ const m=missK(t,k); if(m===null) continue; if(run>=lim){ n++; if(!m) h++; } if(m){ run++; maxRun=Math.max(maxRun,run); } else run=0; }
+    // 과거: 직전까지 딱 lim번 연속 0개였던 회차에 실제로 1개 이상 나왔는지
+    for(let t=k+2;t<R;t++){ const m=missK(t,k); if(m===null) continue; if(run===lim){ n++; if(!m) h++; } if(m){ run++; maxRun=Math.max(maxRun,run); } else run=0; }
     const cur=missRun(R,k);
-    return {k, nums:WD(R-k)||[], cur, maxRun, alarm: cur>=lim, near: cur===lim-1, lim, n, h, hit: DR[R]? !missK(R,k) : null}; }); }
+    return {k, nums:WD(R-k)||[], cur, maxRun, alarm: cur===lim, over: cur>lim, near: cur===lim-1, lim, n, h, hit: DR[R]? !missK(R,k) : null}; }); }
 function hoegiHtml(i,R){ const rows=hoegiRows(i,R), lim=HOEGI_F[i].lim;
-  return `<table class="htab"><tr><th>회기</th><th>${R}회에 볼 번호</th><th>직전 연속 0개</th><th>과거 최장</th><th>${lim}번↑ 0개 다음 회차</th></tr>`+rows.map(r=>`<tr class="${r.alarm?'hon':r.near?'hnear':''}"><td>${r.k}회기</td><td>${r.nums.join(' ')}</td><td>${r.cur?`<b>${r.cur}번</b>`:'0'}${r.alarm?' 🔔':''}${r.alarm&&r.hit!==null?(r.hit?' <span class="fok">✓</span>':' <span class="fno">✗</span>'):''}</td><td>${r.maxRun}번</td><td>${r.n?`${r.h}/${r.n} 나옴(${pc(r.h,r.n)})`:'-'}</td></tr>`).join('')+`</table><div class="muted" style="font-size:11px">🔔 = 직전까지 ${lim}번 이상 연속 0개 → 이번 회차에 나올 차례 · 연한 색 = ${lim-1}번 연속 0개(이번에도 0개면 다음 회차 🔔)</div>`; }
+  return `<table class="htab"><tr><th>회기</th><th>${R}회에 볼 번호</th><th>직전 연속 0개</th><th>과거 최장</th><th>딱 ${lim}번 0개 다음 회차</th></tr>`+rows.map(r=>`<tr class="${r.alarm?'hon':r.near?'hnear':''}"><td>${r.k}회기</td><td>${r.nums.join(' ')}</td><td>${r.cur?`<b>${r.cur}번</b>`:'0'}${r.alarm?' 🔔':''}${r.over?' <span class="muted">(이미 넘김)</span>':''}${r.alarm&&r.hit!==null?(r.hit?' <span class="fok">✓</span>':' <span class="fno">✗</span>'):''}</td><td>${r.maxRun}번</td><td>${r.n?`${r.h}/${r.n} 나옴(${pc(r.h,r.n)})`:'-'}</td></tr>`).join('')+`</table><div class="muted" style="font-size:11px">🔔 = 직전까지 딱 ${lim}번 연속 0개 → 이번 회차에 나올 차례 · ${lim}번을 넘긴 회기(지난 차례에 안 나옴)는 알림 없음 · 연한 색 = ${lim-1}번 연속 0개(이번에도 0개면 다음 회차 🔔)</div>`; }
 function featAlarms(R){ const out=[]; for(let i=0;i<NF();i++){ if(!featChecked(i)) continue; const e=featEval(i,R); if(e) out.push({i,...e}); } return out; }
 /* ---------- 내 특징 (직접 추가) ---------- */
 const MY_COND={num:'전회차에 이 숫자 중 하나가 나오면', end:'전회차에 이 끝수가 나오면', pos:'전회차 N구(자리)가 이 숫자 중 하나면', rep:'이 숫자가 N회 연속 나오면', hoegi:'k회기 번호가 N회 연속 0개면'};
@@ -1986,7 +1986,7 @@ function myEval(f,R){ const P=WD(R-1), W=WD(R); if(!P) return null;
   else if(f.t==='end'){ const e=P.filter(x=>f.a.includes(x%10)); if(!e.length) return null; txt=`전회차 ${e.join(',')}`; }
   else if(f.t==='pos'){ const v=P[f.n-1]; if(!f.a.includes(v)) return null; txt=`전회차 ${f.n}구 ${v}`; }
   else if(f.t==='rep'){ const x=f.a[0]; for(let t=R-1;t>R-1-f.n;t--){ const w=WD(t); if(!w||!w.includes(x)) return null; } txt=`${x} ${f.n}회 연속`; }
-  else if(f.t==='hoegi'){ const k=f.a[0]; const c=missRun(R,k); if(c<f.n) return null; tgt=WD(R-k)||[]; txt=`${k}회기(${tgt.join(',')}) ${c}번 연속 0개`; }
+  else if(f.t==='hoegi'){ const k=f.a[0]; const c=missRun(R,k); if(c!==f.n) return null; tgt=WD(R-k)||[]; txt=`${k}회기(${tgt.join(',')}) ${c}번 연속 0개`; }
   let cnt;
   if(f.t==='hoegi'){ cnt=w=>ovl(w,tgt).length; txt+=` → 이번에 ${f.m}개 이상`; }
   else if(f.g==='num'){ cnt=w=>ovl(w,f.b).length; txt+=` → ${f.b.join(',')} 중 ${f.m}개 이상`; }
