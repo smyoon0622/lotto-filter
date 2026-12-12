@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.29";window.APP_BUILT="2026.12.12 15:35";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.30";window.APP_BUILT="2026.12.12 19:20";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -260,7 +260,7 @@ tr:hover .pin,.pin:focus{opacity:.7}
 .filebtn{position:relative;border:1px solid #cfd4dc;border-radius:8px;padding:6px 12px;cursor:pointer;background:#fff}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .vlist{height:480px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fbfcfd;position:relative}
-.vspacer{position:relative}
+.vspacer{position:relative;overflow:hidden}
 .vrow{position:absolute;left:0;right:0;height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;border-bottom:1px solid #eef0f3}
 .vrow.sel{background:#eef4ff}
 .vrow{transition:transform .08s,box-shadow .08s;cursor:pointer;user-select:none}.vrow:hover{z-index:3;background:#fff !important;transform:translateY(-2px) scale(1.012);box-shadow:0 8px 18px rgba(22,33,58,.30),0 0 0 1px #7aa2e3,inset 4px 0 0 #2f6fe0;border-radius:6px}
@@ -279,6 +279,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rnd-l{color:var(--sub);font-size:13px;min-width:58px}
 .rnd-row b{min-width:52px}
 .pendb{background:#e9ecef;color:#495057;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}
+.hist-btn{font-size:11.5px;padding:1px 6px;margin-left:4px;border:1px solid #adb5bd;background:#fff;border-radius:5px;cursor:pointer;white-space:nowrap}.hist-btn:hover{background:#e7f5ff;border-color:#1c7ed6}
+.hist{position:fixed;top:0;right:0;height:100%;width:min(1180px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:61;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}.hist.on{transform:none}
+.hist-b{overflow:auto;padding:8px 14px 40px;-webkit-overflow-scrolling:touch}
+.ht{border-collapse:collapse;font-size:12.5px}.ht th,.ht td{border:1px solid #dee2e6;padding:3px 5px;text-align:center;white-space:nowrap;min-width:20px}.ht th{background:#343a40;color:#fff;font-weight:600;position:sticky;top:0;z-index:1}.ht td.r{font-weight:700;background:#f8f9fa}.ht tr.nd td{background:#fff9db}.ht tr.nd td.r{background:#ffe066}
+.ht td.hh{background:#ffd43b;font-weight:700}.ht td.zz{background:#ffc9c9;color:#c92a2a;font-weight:700}.ht td.rb{outline:2px solid #e03131;outline-offset:-2px;font-weight:700;color:#e03131}.ht td.cd{background:#e7f5ff;color:#1864ab}.ht td.cd.rb{background:#ffe3e3}.ht td.sep{border-left:3px solid #495057}.ht td.cnt{font-weight:700;color:#1c7ed6}.ht td.mo{color:#2b8a3e;font-weight:700}.ht td.mx{background:#e03131;color:#fff;font-weight:700}.ht td.mu{color:#bbb}.ht td.dim{color:#ced4da}
 .memo{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:60;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}
 .memo.on{transform:none}
 .memo-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#f8f9fa}
@@ -301,6 +306,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 <header>
   <h1>로또 베이스 필터 생성기</h1>
 </header>
+<aside class="hist" id="hist" aria-hidden="true"><div class="memo-h"><b id="histTitle">기록보기</b><span><button id="btnHistMore" class="small">30회 더 보기</button> <button id="btnHistClose" class="small">닫기</button></span></div><div class="hist-b" id="histBody"></div></aside>
 <aside class="memo" id="memo" aria-hidden="true">
   <div class="memo-h"><b>📒 참고 메모</b><button id="btnMemoClose" class="small">닫기</button></div>
   <div class="memo-b">
@@ -570,7 +576,7 @@ def({id:'all', name:'전체숫자', src:'당첨번호 AB~AQ (기준 N~Y)', range
     const html = `<div>기준숫자(N~Y): <input type="text" data-digits="${R}" value="${digitsFor(R)}" style="width:130px"> <span class="muted">(추첨일+회차, 수정 가능)</span></div>
       <table><tr>${v.map(x=>`<th>${x[0]}</th>`).join('')}</tr><tr>${v.map(x=>`<td>${x[1]}</td>`).join('')}</tr></table>
       <div style="margin-top:4px">1~6구합 보정값(엑셀 AL1~AQ1): ${off.map((o,i)=>`<input type="number" data-off="${i}" value="${o}" style="width:42px">`).join(' ')}</div>`;
-    return {set:uniqSort(v.map(x=>x[1])), html};
+    return {set:uniqSort(v.map(x=>x[1])), html, vals:v};
   }});
 
 def({id:'yesang', name:'두칸띄기', src:'예상수 시트', range:[1,3], kind:'auto',
@@ -664,6 +670,64 @@ def({id:'diag', name:'대각', src:'패턴 시트 (7열 배치)', range:[1,3], k
     p.forEach(x=>{ const [r,c]=rc(x); A.add(r-c); B.add(r+c); });
     const s=[...Array(45)].map((_,i)=>i+1).filter(n=>{ const [r,c]=rc(n); return A.has(r-c)&&B.has(r+c)&&!p.includes(n); });
     return {set:s, html:`전회차 ${p.slice(0,6).join(', ')} + 보너스 ${p[6]??'-'} 기준 ↘·↙ 대각선 교차점 (전회차 번호·보너스 제외)`}; }});
+
+/* ---------- 조건 기록보기 (1.0.30) ---------- */
+const HIST_LIST=['all','yesang','myeol','h109','hg0','hg1','hg2','hg3','hg4','hex','nb1','nb2','nball','pat','diag','mock','mockp','ap8','ap0','dup','eok'];
+const HIST_OK=fid=>HIST_LIST.includes(fid);
+let HIST={fid:null, n:30};
+function openHist(fid){ HIST={fid, n:30}; renderCHist(); $('hist').classList.add('on'); $('hist').setAttribute('aria-hidden','false'); $('histBody').scrollTop=0; }
+document.getElementById('btnHistClose').addEventListener('click', ()=>{ const h=document.getElementById('hist'); h.classList.remove('on'); h.setAttribute('aria-hidden','true'); });
+document.getElementById('btnHistMore').addEventListener('click', ()=>{ HIST.n+=30; renderCHist(); });
+function histRounds(){ const top=R, out=[]; for(let r=top;r>=Math.max(2,top-HIST.n+1);r--) out.push(r); return out; }
+const hcnt=(arr,W)=>W?arr.filter(x=>W.includes(x)).length:'-';
+function hNums(arr,W,cls){ return arr.map(x=>`<td class="${W&&W.includes(x)?'hh':''}${cls?' '+cls:''}">${x}</td>`).join(''); }
+function renderCHist(){ const f=F.find(x=>x.id===HIST.fid); if(!f) return; const rs=histRounds();
+  $('histTitle').textContent=`📜 ${f.name} 기록 · ${rs[0]}회 → ${rs[rs.length-1]}회 (위가 최신)`;
+  const wTxt=r=>{ const W=main6(r); return W?W.join(' '):'<span class="muted">추첨 전</span>'; };
+  const rowCls=r=>main6(r)?'':' class="nd"';
+  let h='', legend='';
+  const g=HIST.fid;
+  if(g==='all'){ legend='노란 칸 = 그 회차에 나온 번호';
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th>${['AB 기준합','AC 짝수자리','AD 홀수자리','AE 앞3수','AF 뒤3수','AG 1·2·5구','AH 3·4·6구','AI 1·2구','AJ 3·4구','AK 5·6구','AL 1구합','AM 2구합','AN 3구합','AO 4구합','AP 5구합','AQ 6구합'].map(x=>`<th>${x.replace(' ','<br>')}</th>`).join('')}<th>출현<br>(중복제외)</th></tr>`;
+    rs.forEach(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } const W=main6(r); if(!res.vals){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td colspan="17" class="muted">데이터 없음</td></tr>`; return; }
+      const vs=res.vals.map(x=>x[1]); h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${hNums(vs,W)}<td class="cnt">${hcnt(uniqSort(vs),W)}</td></tr>`; });
+    h+='</table>'; }
+  else if(g==='yesang'){ legend='파란 칸 = 그 회차 두칸띄기 후보 · 빨간 테두리 = 그 회차에 나온 번호';
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th>${[...Array(45)].map((_,i)=>`<th>${i+1}</th>`).join('')}<th>적중</th></tr>`;
+    rs.forEach(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } const S=res.set||[], W=main6(r);
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${[...Array(45)].map((_,i)=>{ const n=i+1, c=S.includes(n), w=W&&W.includes(n); return `<td class="${c?'cd':''}${w?' rb':''}">${c||w?n:''}</td>`; }).join('')}<td class="cnt">${hcnt(S,W)}</td></tr>`; });
+    h+='</table>'; }
+  else if(g==='myeol'){ legend='빨간 칸 = 멸구간(0개) · 오른쪽은 그 회차 멸구간 후보(1구)와 적중';
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>단번대</th><th>10번대</th><th>20번대</th><th>30번대</th><th>40번대</th><th>1구 후보</th><th>1구</th></tr>`;
+    rs.forEach(r=>{ const W=main6(r); let res; try{ res=f.compute(r); }catch(e){ res={}; } const S=finalSet(f,r,res)||[];
+      const c=[0,0,0,0,0]; if(W) W.forEach(n=>c[n<10?0:n<20?1:n<30?2:n<40?3:4]++);
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${W?c.map(v=>`<td class="${v===0?'zz':''}">${v}</td>`).join(''):'<td colspan="5" class="muted">추첨 전</td>'}<td style="text-align:left">${S.map(x=>W&&W[0]===x?`<b style="background:#ffd43b;padding:0 2px">${x}</b>`:x).join(', ')}</td><td>${W?(S.includes(W[0])?'<span class="fok">✓ '+W[0]+'</span>':'<span class="fno">✗ '+W[0]+'</span>'):'-'}</td></tr>`; });
+    h+='</table>'; }
+  else if(g==='h109'){ legend='노란 칸 = 그 회차에 나온 번호 · 개수 = 그 회기에서 나온 개수';
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>109회 전</th><th colspan="6">번호</th><th>개수</th><th class="sep">218회 전</th><th colspan="6">번호</th><th>개수</th><th>합계</th></tr>`;
+    rs.forEach(r=>{ const W=main6(r), hr=hoegiRounds(r), a=main6(hr.a), b=main6(hr.b); if(!a||!b) return;
+      const ka=hcnt(a,W), kb=hcnt(b,W); h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>${hr.a}</td>${hNums(a,W)}<td class="cnt">${ka}</td><td class="sep">${hr.b}</td>${hNums(b,W)}<td class="cnt">${kb}</td><td class="cnt">${W?ka+kb:'-'}</td></tr>`; });
+    h+='</table>'; }
+  else if(/^hg\d$|^hex$/.test(g)){ legend='노란 칸 = 그 회차에 나온 번호 · 오른쪽 1~45 = 회기 7개(109·218·126·39·2·3·5회 전)에 나온 횟수, 빨간 칸(0) = 회기제외수 · 빨간 테두리 = 그 회차에 나온 번호';
+    const nm=['126','39','2','3','5'];
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th>${nm.map(x=>`<th class="sep">${x}회기</th><th colspan="6">번호</th><th>개수</th>`).join('')}<th class="sep">제외수<br>적중</th>${[...Array(45)].map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>`;
+    rs.forEach(r=>{ const W=main6(r), hr=hoegiRounds(r); const grp=hr.g.map(x=>[x[1],main6(x[1])]); const all=[hr.a,hr.b,...hr.g.map(x=>x[1])].map(main6); if(all.some(x=>!x)) return;
+      const c=new Array(46).fill(0); all.forEach(a=>a.forEach(n=>c[n]++)); const ex=[...Array(45)].map((_,i)=>i+1).filter(n=>!c[n]);
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${grp.map(([k,a])=>`<td class="sep">${k}</td>${hNums(a,W)}<td class="cnt">${hcnt(a,W)}</td>`).join('')}<td class="sep cnt">${hcnt(ex,W)}</td>${[...Array(45)].map((_,i)=>{ const n=i+1, w=W&&W.includes(n); return `<td class="${c[n]===0?'zz':'dim'}${w?' rb':''}">${c[n]}</td>`; }).join('')}</tr>`; });
+    h+='</table>'; }
+  else if(g==='mock'){ legend='초록 ○ = 그 회차에 나온 모의번호 · 빨간 칸 = 안 나온 모의번호';
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th colspan="7">모의번호</th><th>출현</th></tr>`;
+    rs.forEach(r=>{ const W=main6(r), a=mockFor(r); if(!a){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td colspan="7" class="muted">모의번호 없음</td><td>-</td></tr>`; return; }
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${a.map(x=>!W?`<td>${x}</td>`:W.includes(x)?`<td class="mo">⭕${x}</td>`:`<td class="mx">${x}</td>`).join('')}<td class="cnt">${hcnt(a,W)}</td></tr>`; });
+    h+='</table>'; }
+  else { legend='노란 칸 = 그 회차에 나온 번호 · 적중 = 후보 중 나온 개수';
+    const rows=rs.map(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } return {r, S:res.set?finalSet(f,r,res):null}; }); const mx=Math.max(1,...rows.map(x=>x.S?x.S.length:0));
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th colspan="${mx}">후보번호</th><th>개수</th><th>적중</th></tr>`;
+    rows.forEach(({r,S})=>{ const W=main6(r); if(!S){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td colspan="${mx}" class="muted">데이터 없음</td><td></td><td>-</td></tr>`; return; }
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${hNums(S,W)}${mx>S.length?`<td colspan="${mx-S.length}"></td>`:''}<td>${S.length}</td><td class="cnt">${hcnt(S,W)}</td></tr>`; });
+    h+='</table>'; }
+  $('histBody').innerHTML=`<div class="muted" style="font-size:12px;margin:4px 0 8px">${legend} · 노란 줄 = 아직 추첨 전 회차 · 매 회차 당첨번호가 들어오면 자동으로 최신화</div>`+h;
+}
 
 /* ---------- final set with overrides ---------- */
 function finalSet(f, R, res){
@@ -1027,7 +1091,7 @@ function renderConds(){
     <td class="nowrap">${rng}</td>
     <td>${bd?`<button class="btn-link" data-open="${c.id}">${open?'▾':'▸'} 세부 조건 ${n.toLocaleString()}개 ${open?'닫기':'보기'}</button> <span class="muted">${c.desc||''}</span>`:`<input type="text" data-k="nums" value="${c.nums.join(',')}" class="numsin">`}</td>
     <td class="cnt">${c.loading?'불러오는 중':bd?n.toLocaleString()+'개':c.nums.length}</td>
-    <td>${c.src==='manual'?`<input type="text" data-k="name" value="${escH(c.name)}" style="width:110px;font-weight:700">`:`<b>${c.name}</b>`}${noteHtml(c)}${c.src==='base'&&c.nodata?' <span class="muted">(데이터 없음)</span>':''}</td>
+    <td>${c.src==='manual'?`<input type="text" data-k="name" value="${escH(c.name)}" style="width:110px;font-weight:700">`:`<b>${c.name}</b>`}${c.fid&&HIST_OK(c.fid)?` <button class="hist-btn" data-hist="${c.fid}" title="이 조건의 과거 기록 (최신 회차가 위)">📜 기록보기</button>`:''}${noteHtml(c)}${c.src==='base'&&c.nodata?' <span class="muted">(데이터 없음)</span>':''}</td>
     <td><span class="tag ${c.src==='base'?'auto':'man'}">${SRC_LBL[c.src]||c.src}${c.src==='base'?' '+c.round+'회':''}</span></td>
     <td><button class="small" data-del="${i}">삭제</button></td></tr>`;
     if(bd && open){ const it = c.combos ? (()=>{ const a=[], m=Math.min(c.combos.length/6,300); for(let j=0;j<m;j++) a.push({min:c.min,max:c.max,nums:Array.from(c.combos.subarray(j*6,j*6+6)),name:c.name+(j+1)}); a.length0=c.combos.length/6; return a; })() : bundleItems(c), lim=Math.min(it.length,300);
@@ -1066,6 +1130,7 @@ $('condBody').addEventListener('click', e=>{ const d=e.target.dataset;
   if(d.ndel!==undefined){ delete ST.notes[d.ndel]; NOTE_EDIT=null; save(); renderConds(); toast('메모를 지웠습니다'); return; }
 });
 document.addEventListener('click', e=>{ if(!e.target.closest('.pinw')) document.querySelectorAll('.pinw.show').forEach(x=>x.classList.remove('show')); });
+$('condBody').addEventListener('click', e=>{ const h=e.target.dataset.hist; if(h) openHist(h); });
 $('condBody').addEventListener('click', e=>{ const o=e.target.dataset.open; if(o!==undefined){ const id=+o; if(OPEN.has(id)) OPEN.delete(id); else OPEN.add(id); renderConds(); } });
 $('condBody').addEventListener('click', e=>{ const d=e.target.dataset.del; if(d===undefined) return; const c=ST.conds[+d]; if(c&&c.src==='base'){ ST.enabled[c.fid]=false; save(); renderCards(); renderConds(); toast(`#${c.name}: 베이스 조건은 지우는 대신 꺼 둡니다 (체크하면 다시 사용)`); return; } ST.conds.splice(+d,1); save(); renderConds(); });
 $('btnNcAdd').addEventListener('click', ()=>{
@@ -1838,8 +1903,10 @@ function slipCfg(r){ const m=numState(r); const ex=[], fx=[]; for(const k in m){
 /* ---------- drag to scroll ---------- */
 function dragScroll(el, after){
   let sy=0, st=0, down=false, moved=false;
-  el.addEventListener('mousedown', e=>{ if(e.button!==0 || e.target.closest('input,button,select,textarea,label,a')) return; down=true; moved=false; sy=e.clientY; st=el.scrollTop; el.classList.add('dragging'); e.preventDefault(); });
-  window.addEventListener('mousemove', e=>{ if(!down) return; const dy=e.clientY-sy; if(Math.abs(dy)>3) moved=true; el.scrollTop=st-dy; if(after) after(); });
+  el.addEventListener('mousedown', e=>{ if(e.button!==0 || e.target.closest('input,button,select,textarea,label,a')) return;
+    const rc=el.getBoundingClientRect(); if(e.clientX-rc.left>=el.clientLeft+el.clientWidth || e.clientY-rc.top>=el.clientTop+el.clientHeight) return; /* 스크롤바를 잡은 경우는 브라우저에 맡김 */ down=true; moved=false; sy=e.clientY; st=el.scrollTop; el.classList.add('dragging'); e.preventDefault(); });
+  window.addEventListener('mousemove', e=>{ if(!down) return; if(!(e.buttons&1)){ down=false; moved=false; el.classList.remove('dragging'); return; } /* 버튼을 뗀 걸 놓친 경우 끌기 해제 */ const dy=e.clientY-sy; if(Math.abs(dy)>3) moved=true; el.scrollTop=st-dy; if(after) after(); });
+  window.addEventListener('blur', ()=>{ down=false; el.classList.remove('dragging'); });
   window.addEventListener('mouseup', ()=>{ if(!down) return; down=false; el.classList.remove('dragging'); });
   el.addEventListener('click', e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } }, true);
 }
