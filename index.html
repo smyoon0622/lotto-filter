@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.32";window.APP_BUILT="2026.12.12 19:55";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.33";window.APP_BUILT="2026.12.12 20:00";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -279,7 +279,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rnd-l{color:var(--sub);font-size:13px;min-width:58px}
 .rnd-row b{min-width:52px}
 .pendb{background:#e9ecef;color:#495057;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}
-.hist-btn{font-size:11.5px;padding:1px 6px;margin-left:4px;border:1px solid #adb5bd;background:#fff;border-radius:5px;cursor:pointer;white-space:nowrap}.hist-btn:hover{background:#e7f5ff;border-color:#1c7ed6}
+.cname{display:inline-block;min-width:100px;vertical-align:middle}.hist-btn{vertical-align:middle;font-size:11.5px;padding:1px 6px;margin-left:4px;border:1px solid #adb5bd;background:#fff;border-radius:5px;cursor:pointer;white-space:nowrap}.hist-btn:hover{background:#e7f5ff;border-color:#1c7ed6}
 .hist{position:fixed;top:0;right:0;height:100%;width:min(1180px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:61;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}.hist.on{transform:none}
 .hist-b{overflow:auto;padding:8px 14px 40px;-webkit-overflow-scrolling:touch}
 .ht{border-collapse:collapse;font-size:12.5px}.ht th,.ht td{border:1px solid #dee2e6;padding:3px 5px;text-align:center;white-space:nowrap;min-width:20px}.ht th{background:#343a40;color:#fff;font-weight:600;position:sticky;top:0;z-index:1}.ht td.r{font-weight:700;background:#f8f9fa}.ht tr.nd td{background:#fff9db}.ht tr.nd td.r{background:#ffe066}
@@ -1108,7 +1108,7 @@ function renderConds(){
     <td class="nowrap">${rng}</td>
     <td>${bd?`<button class="btn-link" data-open="${c.id}">${open?'▾':'▸'} 세부 조건 ${n.toLocaleString()}개 ${open?'닫기':'보기'}</button> <span class="muted">${c.desc||''}</span>`:`<input type="text" data-k="nums" value="${c.nums.join(',')}" class="numsin">`}</td>
     <td class="cnt">${c.loading?'불러오는 중':bd?n.toLocaleString()+'개':c.nums.length}</td>
-    <td>${c.src==='manual'?`<input type="text" data-k="name" value="${escH(c.name)}" style="width:110px;font-weight:700">`:`<b>${c.name}</b>`}${c.fid&&HIST_OK(c.fid)?` <button class="hist-btn" data-hist="${c.fid}" title="이 조건의 과거 기록 (최신 회차가 위)">📜 기록보기</button>`:''}${noteHtml(c)}${c.src==='base'&&c.nodata?' <span class="muted">(데이터 없음)</span>':''}</td>
+    <td>${c.src==='manual'?`<input type="text" data-k="name" value="${escH(c.name)}" style="width:110px;font-weight:700">`:`<b class="cname">${c.name}</b>`}${c.fid&&HIST_OK(c.fid)?` <button class="hist-btn" data-hist="${c.fid}" title="이 조건의 과거 기록 (최신 회차가 위)">📜 기록보기</button>`:''}${noteHtml(c)}${c.src==='base'&&c.nodata?' <span class="muted">(데이터 없음)</span>':''}</td>
     <td><span class="tag ${c.src==='base'?'auto':'man'}">${SRC_LBL[c.src]||c.src}${c.src==='base'?' '+c.round+'회':''}</span></td>
     <td><button class="small" data-del="${i}">삭제</button></td></tr>`;
     if(bd && open){ const it = c.combos ? (()=>{ const a=[], m=Math.min(c.combos.length/6,300); for(let j=0;j<m;j++) a.push({min:c.min,max:c.max,nums:Array.from(c.combos.subarray(j*6,j*6+6)),name:c.name+(j+1)}); a.length0=c.combos.length/6; return a; })() : bundleItems(c), lim=Math.min(it.length,300);
