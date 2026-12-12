@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.28";window.APP_BUILT="2026.12.08 23:58";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.29";window.APP_BUILT="2026.12.12 15:35";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -882,6 +882,7 @@ function fsRow(id, label, ph, noInput){ const s=ST.fs[id]||{on:false,v:''};
   return `<div class="fs-row"><label class="fs-l"><input type="checkbox" data-fs="${id}" ${s.on?'checked':''}> <span>${label}</span></label>${noInput?'':`<input type="text" data-fsv="${id}" value="${(s.v||'').replace(/"/g,'&quot;')}" placeholder="${ph||''}">`}</div>`; }
 function fsChk(id, label, sub){ const s=ST.fs[id]||{on:false};
   return `<label class="fs-chk"><input type="checkbox" data-fs="${id}" ${s.on?'checked':''}><span>${label}${sub?`<br><small>${sub}</small>`:''}</span></label>`; }
+const DEC=[651080, 1016640, 1016640, 1016640, 1016640, 1016640, 651080, 651080, 651080, 651080];
 function renderFS(){
   const L = latest(), P = DR[R-1];
   const pTxt = P ? `${R-1}회: ${P.slice(0,6).map(pad2).join(',')}` : `${R-1}회 데이터 없음`;
@@ -903,6 +904,8 @@ function renderFS(){
     <div class="muted" style="font-size:12px;margin-top:4px">예: 2연번 = 11,12처럼 이어진 숫자 2개가 한 묶음만 있는 조합, 3연번 = 1,2,3 또는 10,11,12처럼 3개가 이어진 조합</div></div>`);
   h.push(`<div class="fs-sec"><div class="fs-h">연번 (체크시 포함)</div><div class="fs-grid">${fsChk('incAny','연번 있음 (형태 무관)','2연번 이상이 하나라도 있는 조합')}${RUNS.filter(r=>r[0]).map(([k,l,n])=>fsChk('inc'+k,l,pct(n))).join('')}</div>
     <div class="muted" style="font-size:12px;margin-top:4px">하나라도 체크하면 체크한 형태의 연번이 있는 조합만 남습니다 (여러 개 체크 시 그중 하나면 통과)</div></div>`);
+  h.push(`<div class="fs-sec"><div class="fs-h">동끝번호 (체크시 포함)</div><div class="fs-grid">${fsChk('deAny','동끝번호 (끝수 무관)',pct(6436960))}${DEC.map((n,d)=>fsChk('de'+d,`${d}끝 동끝`,pct(n))).join('')}</div>
+    <div class="muted" style="font-size:12px;margin-top:4px">동끝 = 끝수가 같은 숫자 2개 이상. 1끝 동끝 = 1,11 / 1,41 / 11,21처럼 1끝 숫자가 2개 이상 있는 조합만 남김. "동끝번호"만 체크하면 1,2,3,4,6,7처럼 끝수가 모두 다른 조합을 제거. 여러 개 체크 시 그중 하나면 통과</div></div>`);
   h.push(`<div class="fs-sec"><div class="fs-h">위치(자리수) · 출현 대상수 (쉼표 구분, 숫자 또는 숫자범위)</div>
     ${(()=>{ const s=ST.fs.pos1||{}, m=myeolPos(R);
       return `<div class="fs-row"><label class="fs-l"><input type="checkbox" data-fs="pos1" ${s.on?'checked':''}> <span>첫번째 자리</span></label>${s.link
@@ -956,6 +959,7 @@ function buildFS(RR){ if(RR===undefined) RR=R;
   cfg.sum=spec('sum',0,255,'당번합계'); cfg.ac=spec('ac',0,10,'AC값'); cfg.endsum=spec('endsum',0,60,'끝수합계');
   RUNS.forEach(([k,l])=>{ if(on('run'+k)){ cfg.runEx.push(k); names.push(l+' 제거'); } });
   cfg.runInc=[]; cfg.runAny=on('incAny'); RUNS.forEach(([k,l])=>{ if(k && on('inc'+k)){ cfg.runInc.push(k); names.push(l+' 포함'); } }); if(cfg.runAny) names.push('연번 있음');
+  cfg.deAny=on('deAny'); cfg.deInc=[]; for(let d=0;d<10;d++) if(on('de'+d)){ cfg.deInc.push(d); names.push(d+'끝 동끝'); } if(cfg.deAny) names.push('동끝번호');
   for(let i=0;i<6;i++){ const nm=['첫','두','세','네','다섯','여섯'][i]+'번째 자리';
     if(i===0 && fs.pos1 && fs.pos1.link){ if(on('pos1')){ const m=myeolPos(RR); if(m){ cfg.pos[0]=parseSpec(m.join(','),1,45); names.push(nm+'(멸구간)'); } } continue; }
     cfg.pos[i]=spec('pos'+(i+1),1,45,nm); }
@@ -1169,6 +1173,7 @@ onmessage = e => {
   const GC = fs.gcount.map(g => ({ sets: g.sets.map(s => { const m = new Uint8Array(47); s.forEach(n => m[n] = 1); return m; }), al: g.allow }));
   const RI = (fs.runInc && fs.runInc.length > 0) || !!fs.runAny; const RE = fs.runEx.length > 0 || RI;
   const pos = fs.pos;
+  const DEA = !!fs.deAny, DEM = new Uint8Array(10); (fs.deInc||[]).forEach(d => DEM[d] = 1); const DE = DEA || (fs.deInc||[]).length > 0; const ec = new Uint8Array(10);
   const EX = new Uint8Array(47), FX = new Uint8Array(47); (fs.ex||[]).forEach(n => EX[n] = 1); (fs.fx||[]).forEach(n => FX[n] = 1); const FXN = (fs.fx||[]).length;
   const FXL = (fs.fx||[]).slice().sort((a,b)=>a-b);
   let H = null;
@@ -1185,6 +1190,7 @@ onmessage = e => {
     const p = pick;
     if (fs.sum) { const s = p[0]+p[1]+p[2]+p[3]+p[4]+p[5]; if (!fs.sum[s]) return false; }
     if (fs.endsum) { const s = p[0]%10+p[1]%10+p[2]%10+p[3]%10+p[4]%10+p[5]%10; if (!fs.endsum[s]) return false; }
+    if (DE) { ec.fill(0); let ok = false; for (let i = 0; i < 6; i++) { const d = p[i] % 10; if (++ec[d] === 2 && (DEA || DEM[d])) ok = true; } if (!ok) return false; }
     if (fs.ac) { df.fill(0); let k = 0; for (let i = 0; i < 6; i++) for (let j = i+1; j < 6; j++) { const d = p[j]-p[i]; if (!df[d]) { df[d] = 1; k++; } } if (!fs.ac[k-5]) return false; }
     for (let g = 0; g < G.length; g++) { const m = G[g].m; if (!G[g].al[m[p[0]]+m[p[1]]+m[p[2]]+m[p[3]]+m[p[4]]+m[p[5]]]) return false; }
     for (let g = 0; g < GC.length; g++) { let k = 0; const ss = GC[g].sets; for (let s = 0; s < ss.length; s++) { const m = ss[s]; if (m[p[0]]|m[p[1]]|m[p[2]]|m[p[3]]|m[p[4]]|m[p[5]]) k++; } if (!GC[g].al[k]) return false; }
@@ -1609,6 +1615,8 @@ function diagCombo(c){
   if((cfg.runInc&&cfg.runInc.length)||cfg.runAny){ const runs=[]; let L=1; for(let i=1;i<6;i++){ if(c[i]===c[i-1]+1) L++; else { if(L>1) runs.push(L); L=1; } } if(L>1) runs.push(L); runs.sort((a,b)=>b-a);
     const key=runs.join('-'); const lbl=(RUNS.find(r=>r[0]===key)||[,key])[1]; const pass=(cfg.runAny&&runs.length>0)||cfg.runInc.includes(key);
     rows.push({fix: key?{t:'on', id:'inc'+key, lbl}:{t:'incoff'}, grp:'2단계 필터설정', name:'연번 포함', cand:(cfg.runAny?['연번 있음']:[]).concat(cfg.runInc.map(k=>(RUNS.find(r=>r[0]===k)||[,k])[1])).join(', '), val:lbl, rng:'체크한 형태만 남김', pass}); }
+  if(cfg.deAny||(cfg.deInc&&cfg.deInc.length)){ const e=new Array(10).fill(0); c.forEach(x=>e[x%10]++); const has=e.map((k,d)=>k>=2?d:-1).filter(d=>d>=0); const pass=has.some(d=>cfg.deAny||cfg.deInc.includes(d));
+    rows.push({fix:{t:'deoff'}, grp:'2단계 필터설정', name:'동끝번호 포함', cand:(cfg.deAny?['동끝번호']:[]).concat(cfg.deInc.map(d=>d+'끝')).join(', '), val:has.length?has.map(d=>d+'끝 동끝').join(', '):'동끝 없음', rng:'체크한 동끝만 남김', pass}); }
   (cfg.ex||[]).forEach(n=>{ if(S.has(n)) rows.push({fix:{t:'num',n,what:'ex'}, grp:'1단계 번호', name:'제외 숫자', cand:(cfg.ex||[]).join(','), val:`${n} 포함`, rng:'제외', pass:false}); });
   (cfg.fx||[]).forEach(n=>{ if(!S.has(n)) rows.push({fix:{t:'num',n,what:'fx'}, grp:'1단계 번호', name:'고정 숫자', cand:(cfg.fx||[]).join(','), val:`${n} 없음`, rng:'반드시 포함', pass:false}); });
   if((cfg.ex||[]).length||(cfg.fx||[]).length){ if(!rows.some(r=>r.grp==='1단계 번호')) rows.push({grp:'1단계 번호', name:'제외·고정 숫자', cand:'', val:'통과', rng:'', pass:true}); }
@@ -1637,6 +1645,7 @@ function fixLabel(fx){
   if(fx.t==='off') return '→ 체크 해제';
   if(fx.t==='on') return `→ ${fx.lbl} 포함 체크`;
   if(fx.t==='incoff') return '→ 연번 포함 체크 모두 해제';
+  if(fx.t==='deoff') return '→ 동끝번호 체크 모두 해제';
   if(fx.t==='num') return fx.what==='ex' ? `→ ${fx.n} 제외 해제` : `→ ${fx.n} 고정 해제`;
   return ''; }
 function applyFix(fx){
@@ -1649,6 +1658,7 @@ function applyFix(fx){
   else if(fx.t==='spec'){ const s=ST.fs[fx.id]; if(fx.id==='pos1'&&s.link){ s.v=posSpecText(0); s.link=false; } s.v=specInclude(s.v, fx.v); renderFS(); toast(`필터설정 값을 "${s.v}"로 바꿨습니다`); }
   else if(fx.t==='off'){ if(ST.fs[fx.id]) ST.fs[fx.id].on=false; renderFS(); toast('해당 필터설정 체크를 해제했습니다'); }
   else if(fx.t==='on'){ (ST.fs[fx.id]=ST.fs[fx.id]||{}).on=true; renderFS(); toast(`연번 포함에 ${fx.lbl}을(를) 체크했습니다`); }
+  else if(fx.t==='deoff'){ Object.keys(ST.fs).forEach(k=>{ if(/^de(Any|\d)$/.test(k)) ST.fs[k].on=false; }); renderFS(); toast('동끝번호 체크를 모두 해제했습니다'); }
   else if(fx.t==='incoff'){ Object.keys(ST.fs).forEach(k=>{ if(k.startsWith('inc')) ST.fs[k].on=false; }); renderFS(); toast('연번 포함 체크를 모두 해제했습니다'); }
   save(); renderConds();
 }
@@ -1728,6 +1738,7 @@ function fsFailNames(c, cfg){
   cfg.gcount.forEach(g=>{ if(!g.allow[g.sets.filter(s=>s.some(x=>S.has(x))).length]) out.push(g.name); });
   if(cfg.runEx.length){ const runs=[]; let L=1; for(let i=1;i<6;i++){ if(c[i]===c[i-1]+1) L++; else { if(L>1) runs.push(L); L=1; } } if(L>1) runs.push(L); runs.sort((a,b)=>b-a); if(cfg.runEx.includes(runs.join('-'))) out.push('연번'); }
   if((cfg.runInc&&cfg.runInc.length)||cfg.runAny){ const runs=[]; let L=1; for(let i=1;i<6;i++){ if(c[i]===c[i-1]+1) L++; else { if(L>1) runs.push(L); L=1; } } if(L>1) runs.push(L); runs.sort((a,b)=>b-a); if(!((cfg.runAny&&runs.length)||cfg.runInc.includes(runs.join('-')))) out.push('연번 포함'); }
+  if(cfg.deAny||(cfg.deInc&&cfg.deInc.length)){ const e=new Array(10).fill(0); c.forEach(x=>e[x%10]++); if(!e.some((k,d)=>k>=2&&(cfg.deAny||cfg.deInc.includes(d)))) out.push('동끝번호'); }
   if(cfg.hist){ for(const dw of cfg.hist.draws){ const m=dw.slice(0,6).filter(x=>S.has(x)).length, b=S.has(dw[6]); if((m===6&&cfg.hist.h1)||(m===5&&b&&cfg.hist.h2)||(m===5&&!b&&cfg.hist.h3)){ out.push('역대 당첨 제거'); break; } } }
   return out;
 }
