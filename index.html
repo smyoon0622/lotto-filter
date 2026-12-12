@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.33";window.APP_BUILT="2026.12.12 20:00";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.34";window.APP_BUILT="2026.12.12 20:41";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -1996,7 +1996,7 @@ $('fileRestore').addEventListener('change', e=>{ const f=e.target.files[0]; if(!
     catch(err){ toast('불러오기 실패: '+err.message); } }; r.readAsText(f,'utf-8'); e.target.value=''; });
 
 /* ---------- 로또특징 알림 ---------- */
-const FEATS=["전회차 21번 다음 3끝 번호 85%이상 필출", "0,9끝 나오면 다음회차 28이 나올 가능성 90%이상 9끝이 확률이 더 좋음", "60회기 3구 끝수가 다다음회차에 나옴", "42가 6구로 나오면 다음회차 1끝수 나옴(약함)", "6구에 41번이 나오면 이월수가 반드시 있음", "쌍둥이수 22,33 다음회차 7끝 번호 80% 이상 필출", "12번 뒤 다음회차는 5끝 또는 1끝 출, 2회 이상 멸 없음", "35,187,218,349 회기는 2회기 이상 죽지 않음", "5회기 4,5,6구는 6회이상 미출후 필출", "18,20, 23, 56, 82, 94, 120, 152, 153, 164, 198, 264, 344회 3회이상 미출 없음", "91,107,173회기 4회이상 미출 없음", "3연번 후 이월수 또는 이웃수 나옴(3연번내)", "4연번 후 연번내 2개수", "1,2,3구 단수 후 나오는 10이상 1구 다음회수는 1,2,3구중에 나옴", "xx년 2월 8일 이월 필수는 1159회에서 나옴", "42번 2연속후 1,5끝수 필출"];
+const FEATS=["전회차 21번 다음 3끝 번호 85%이상 필출", "0,9끝 나오면 다음회차 28이 나올 가능성 90%이상 9끝이 확률이 더 좋음", "60회기 3구 끝수가 다다음회차에 나옴", "42가 6구로 나오면 다음회차 1끝수 나옴(약함)", "6구에 41번이 나오면 이월수가 반드시 있음", "쌍둥이수 22,33 다음회차 7끝 번호 80% 이상 필출", "12번 뒤 다음회차는 5끝 또는 1끝 출, 2회 이상 멸 없음", "35,187,218,349 회기는 2회기 이상 죽지 않음", "5회기 4,5,6구는 6회이상 미출후 필출", "18,20, 23, 56, 82, 94, 120, 152, 153, 164, 198, 264, 344회 3회이상 미출 없음", "91,107,173회기 4회이상 미출 없음", "3연번 후 이월수 또는 이웃수 나옴(3연번내)", "4연번 후 연번내 2개수", "1,2,3구 단수 후 나오는 10이상 1구 다음회수는 1,2,3구중에 나옴", "xx년 2월 8일 이월 필수는 1159회에서 나옴", "42번 2연속후 1,5끝수 필출", "전회차에 12번이 N구로 나오면 그 전회차(전전회차) N+1구 번호의 끝수가 추첨회차에 나옴 (예: 12가 3구 → 전전회차 4구 끝수)"];
 ST.featOn = ST.featOn || {};
 ST.myFeats = ST.myFeats || [];
 const NF=()=>FEATS.length+ST.myFeats.length;
@@ -2029,6 +2029,7 @@ function featEval(i,R){ if(i>=FEATS.length) return myEval(ST.myFeats[i-FEATS.len
       if(U===R-1) return {txt:`${S}회 1·2·3구 단수 → ${U}회 1구 ${P[0]}가 1~3구에`, hit:H(w=>w.slice(0,3).includes(P[0]))}; } break; }
   case 14: { const d=drawDate(R-1); if(d.getUTCMonth()===1 && d.getUTCDate()>=8 && d.getUTCDate()<=14) return {txt:`전회차가 2월 둘째 주(${d.getUTCMonth()+1}.${d.getUTCDate()}) → 이월수 필수`, hit:H(w=>ovl(w,P).length>0)}; break; }
   case 15: { const P2=WD(R-2); if(P.includes(42)&&P2&&P2.includes(42)) return {txt:'42 2연속 → 1끝·5끝', hit:H(w=>hasEnd(w,[1,5]))}; break; }
+  case 16: { const k=P.indexOf(12), P2=WD(R-2); if(k>=0&&k<5&&P2){ const x=P2[k+1], e=x%10; return {txt:`전회차 12가 ${k+1}구 → 전전회차(${R-2}회) ${k+2}구 ${x} → ${e}끝`, hit:H(w=>hasEnd(w,[e]))}; } break; }
   }
   return null; }
 // 특징별 과거 기록 (추첨된 모든 회차에서 해당했을 때 맞았는지) — 최신 회차가 바뀔 때만 다시 계산
