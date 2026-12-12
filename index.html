@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.31";window.APP_BUILT="2026.12.12 19:32";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.32";window.APP_BUILT="2026.12.12 19:55";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -689,30 +689,30 @@ function renderCHist(){ const f=F.find(x=>x.id===HIST.fid); if(!f) return; const
   let h='', legend='';
   const g=HIST.fid;
   if(g==='all'){ legend='노란 칸 = 그 회차에 나온 번호';
-    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th>${['AB 기준합','AC 짝수자리','AD 홀수자리','AE 앞3수','AF 뒤3수','AG 1·2·5구','AH 3·4·6구','AI 1·2구','AJ 3·4구','AK 5·6구','AL 1구합','AM 2구합','AN 3구합','AO 4구합','AP 5구합','AQ 6구합'].map(x=>`<th>${x.replace(' ','<br>')}</th>`).join('')}<th>출현<br>(중복제외)</th></tr>`;
-    rs.forEach(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } const W=main6(r); if(!res.vals){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td colspan="17" class="muted">데이터 없음</td></tr>`; return; }
-      const vs=res.vals.map(x=>x[1]); h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${hNums(vs,W)}${cTd(hcnt(uniqSort(vs),W))}</tr>`; });
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>출현<br>(중복제외)</th>${['AB 기준합','AC 짝수자리','AD 홀수자리','AE 앞3수','AF 뒤3수','AG 1·2·5구','AH 3·4·6구','AI 1·2구','AJ 3·4구','AK 5·6구','AL 1구합','AM 2구합','AN 3구합','AO 4구합','AP 5구합','AQ 6구합'].map(x=>`<th>${x.replace(' ','<br>')}</th>`).join('')}</tr>`;
+    rs.forEach(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } const W=main6(r); if(!res.vals){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>-</td><td colspan="16" class="muted">데이터 없음</td></tr>`; return; }
+      const vs=res.vals.map(x=>x[1]); h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${cTd(hcnt(uniqSort(vs),W))}${hNums(vs,W)}</tr>`; });
     h+='</table>'; }
   else if(g==='yesang'){ legend='파란 칸 = 그 회차 두칸띄기 후보 · 빨간 테두리 = 그 회차에 나온 번호';
-    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th>${[...Array(45)].map((_,i)=>`<th>${i+1}</th>`).join('')}<th>적중</th></tr>`;
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>적중</th>${[...Array(45)].map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>`;
     rs.forEach(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } const S=res.set||[], W=main6(r);
-      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${[...Array(45)].map((_,i)=>{ const n=i+1, c=S.includes(n), w=W&&W.includes(n); return `<td class="${c?'cd':''}${w?' rb':''}">${c||w?n:''}</td>`; }).join('')}${cTd(hcnt(S,W))}</tr>`; });
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${cTd(hcnt(S,W))}${[...Array(45)].map((_,i)=>{ const n=i+1, c=S.includes(n), w=W&&W.includes(n); return `<td class="${c?'cd':''}${w?' rb':''}">${c||w?n:''}</td>`; }).join('')}</tr>`; });
     h+='</table>'; }
-  else if(g==='myeol'){ legend='빨간 칸 = 멸구간(0개) · 오른쪽은 그 회차 멸구간 후보(1구)와 적중';
-    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>단번대</th><th>10번대</th><th>20번대</th><th>30번대</th><th>40번대</th><th>1구 후보</th><th>1구</th></tr>`;
+  else if(g==='myeol'){ legend='빨간 칸 = 멸구간(0개) · 1구 적중 = 그 회차 1구가 멸구간 후보(오른쪽)에 있었는지';
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>1구<br>적중</th><th>단번대</th><th>10번대</th><th>20번대</th><th>30번대</th><th>40번대</th><th>1구 후보</th></tr>`;
     rs.forEach(r=>{ const W=main6(r); let res; try{ res=f.compute(r); }catch(e){ res={}; } const S=finalSet(f,r,res)||[];
       const c=[0,0,0,0,0]; if(W) W.forEach(n=>c[n<10?0:n<20?1:n<30?2:n<40?3:4]++);
-      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${W?c.map(v=>`<td class="${v===0?'zz':''}">${v}</td>`).join(''):'<td colspan="5" class="muted">추첨 전</td>'}<td style="text-align:left">${S.map(x=>W&&W[0]===x?`<b style="background:#ffd43b;padding:0 2px">${x}</b>`:x).join(', ')}</td><td>${W?(S.includes(W[0])?'<span class="fok">✓ '+W[0]+'</span>':'<span class="fno">✗ '+W[0]+'</span>'):'-'}</td></tr>`.replace(/<td>(<span class="fno">)/,'<td class="z0">$1'); });
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>${W?(S.includes(W[0])?'<span class="fok">✓ '+W[0]+'</span>':'<span class="fno">✗ '+W[0]+'</span>'):'-'}</td>${W?c.map(v=>`<td class="${v===0?'zz':''}">${v}</td>`).join(''):'<td colspan="5" class="muted">추첨 전</td>'}<td style="text-align:left">${S.map(x=>W&&W[0]===x?`<b style="background:#ffd43b;padding:0 2px">${x}</b>`:x).join(', ')}</td></tr>`.replace(/<td>(<span class="fno">)/,'<td class="z0">$1'); });
     h+='</table>'; }
   else if(g==='h109'){ legend='노란 칸 = 그 회차에 나온 번호 · 개수 = 그 회기에서 나온 개수';
-    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>109회 전</th><th colspan="6">번호</th><th>개수</th><th class="sep">218회 전</th><th colspan="6">번호</th><th>개수</th><th>합계</th></tr>`;
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>합계</th><th class="sep">109회 전</th><th colspan="6">번호</th><th>개수</th><th class="sep">218회 전</th><th colspan="6">번호</th><th>개수</th></tr>`;
     rs.forEach(r=>{ const W=main6(r), hr=hoegiRounds(r), a=main6(hr.a), b=main6(hr.b); if(!a||!b) return;
-      const ka=hcnt(a,W), kb=hcnt(b,W); h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>${hr.a}</td>${hNums(a,W)}${cTd(ka)}<td class="sep">${hr.b}</td>${hNums(b,W)}${cTd(kb)}${cTd(W?ka+kb:'-')}</tr>`; });
+      const ka=hcnt(a,W), kb=hcnt(b,W); h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${cTd(W?ka+kb:'-')}<td class="sep">${hr.a}</td>${hNums(a,W)}${cTd(ka)}<td class="sep">${hr.b}</td>${hNums(b,W)}${cTd(kb)}</tr>`; });
     h+='</table>'; }
   else if(/^hg\d$/.test(g)){ const gi=+g.slice(2); legend='노란 칸 = 그 회차에 나온 번호 · 개수 0은 빨간 칸';
-    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th class="sep">${f.name.replace('회기','')}회 전</th><th colspan="6">번호</th><th>개수</th></tr>`;
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>개수</th><th class="sep">${f.name.replace('회기','')}회 전</th><th colspan="6">번호</th></tr>`;
     rs.forEach(r=>{ const W=main6(r), k=hoegiRounds(r).g[gi][1], a=main6(k); if(!a) return;
-      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td class="sep">${k}</td>${hNums(a,W)}${cTd(hcnt(a,W))}</tr>`; });
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${cTd(hcnt(a,W))}<td class="sep">${k}</td>${hNums(a,W)}</tr>`; });
     h+='</table>'; }
   else if(g==='hex'){ legend='1~45 = 회기 7개(109·218·126·39·2·3·5회 전)에 나온 횟수 · 빨간 칸(0) = 회기제외수 · 빨간 테두리 = 그 회차에 나온 번호';
     h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>제외수<br>적중</th><th>제외수<br>개수</th>${[...Array(45)].map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>`;
@@ -728,20 +728,20 @@ function renderCHist(){ const f=F.find(x=>x.id===HIST.fid); if(!f) return; const
       h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${cTd(hcnt(S,W))}<td>${S.length}</td>${[...Array(45)].map((_,i)=>{ const n=i+1, w2=W&&W.includes(n), cd=c[n]===want; return `<td class="${w2?'hh':cd?'cd':'dim'}${w2&&cd?' rb':''}">${c[n]}</td>`; }).join('')}</tr>`; });
     h+='</table>'; }
   else if(g==='mock'){ legend='출현 칸: ⭕ = 모의번호 중 나온 개수(1개 이상) · 빨간 칸 = 하나도 안 나옴';
-    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th colspan="7">모의번호</th><th>출현</th></tr>`;
-    rs.forEach(r=>{ const W=main6(r), a=mockFor(r); if(!a){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td colspan="7" class="muted">모의번호 없음</td><td>-</td></tr>`; return; }
-      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${a.map(x=>`<td>${x}</td>`).join('')}${(()=>{ const k=hcnt(a,W); return k==='-'?'<td>-</td>':k?`<td class="mo">⭕ ${k}</td>`:'<td class="mx">0</td>'; })()}</tr>`; });
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>출현</th><th colspan="7">모의번호</th></tr>`;
+    rs.forEach(r=>{ const W=main6(r), a=mockFor(r); if(!a){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>-</td><td colspan="7" class="muted">모의번호 없음</td></tr>`; return; }
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${(()=>{ const k=hcnt(a,W); return k==='-'?'<td>-</td>':k?`<td class="mo">⭕ ${k}</td>`:'<td class="mx">0</td>'; })()}${a.map(x=>`<td>${x}</td>`).join('')}</tr>`; });
     h+='</table>'; }
   else { legend='노란 칸 = 그 회차에 나온 번호 · 적중 = 후보 중 나온 개수';
     const rows=rs.map(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } return {r, S:res.set?finalSet(f,r,res):null}; }); const mx=Math.max(1,...rows.map(x=>x.S?x.S.length:0));
     if(g==='eok'){ legend='적중: 3개 이상 파란 칸 · 1개 이하 빨간 칸 · 노란 칸 = 그 회차에 나온 번호';
-      h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>적중</th><th class="gap"></th><th colspan="${mx}">후보번호</th><th>개수</th></tr>`;
-      rows.forEach(({r,S})=>{ const W=main6(r); if(!S){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>-</td><td class="gap"></td><td colspan="${mx}" class="muted">1억선생 번호 없음</td><td></td></tr>`; return; }
-        const k=hcnt(S,W); h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td class="cnt${k==='-'?'':k>=3?' bl':k<=1?' z0':''}">${k}</td><td class="gap"></td>${hNums(S,W)}${mx>S.length?`<td colspan="${mx-S.length}"></td>`:''}<td>${S.length}</td></tr>`; });
+      h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>적중</th><th>후보<br>개수</th><th class="gap"></th><th colspan="${mx}">후보번호</th></tr>`;
+      rows.forEach(({r,S})=>{ const W=main6(r); if(!S){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>-</td><td></td><td class="gap"></td><td colspan="${mx}" class="muted">1억선생 번호 없음</td></tr>`; return; }
+        const k=hcnt(S,W); h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td class="cnt${k==='-'?'':k>=3?' bl':k<=1?' z0':''}">${k}</td><td>${S.length}</td><td class="gap"></td>${hNums(S,W)}${mx>S.length?`<td colspan="${mx-S.length}"></td>`:''}</tr>`; });
     } else {
-    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th colspan="${mx}">후보번호</th><th>개수</th><th>적중</th></tr>`;
-    rows.forEach(({r,S})=>{ const W=main6(r); if(!S){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td colspan="${mx}" class="muted">데이터 없음</td><td></td><td>-</td></tr>`; return; }
-      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${hNums(S,W)}${mx>S.length?`<td colspan="${mx-S.length}"></td>`:''}<td>${S.length}</td>${cTd(hcnt(S,W))}</tr>`; }); }
+    h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>적중</th><th>후보<br>개수</th><th class="gap"></th><th colspan="${mx}">후보번호</th></tr>`;
+    rows.forEach(({r,S})=>{ const W=main6(r); if(!S){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>-</td><td></td><td class="gap"></td><td colspan="${mx}" class="muted">데이터 없음</td></tr>`; return; }
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${cTd(hcnt(S,W))}<td>${S.length}</td><td class="gap"></td>${hNums(S,W)}${mx>S.length?`<td colspan="${mx-S.length}"></td>`:''}</tr>`; }); }
     h+='</table>'; }
   $('histBody').innerHTML=`<div class="muted" style="font-size:12px;margin:4px 0 8px">${legend} · 노란 줄 = 아직 추첨 전 회차 · 매 회차 당첨번호가 들어오면 자동으로 최신화</div>`+h;
 }
