@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.36";window.APP_BUILT="2026.12.19 01:25";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.37";window.APP_BUILT="2026.12.19 01:29";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -732,10 +732,10 @@ function renderCHist(){ const f=F.find(x=>x.id===HIST.fid); if(!f) return; const
       const S=[...Array(45)].map((_,i)=>i+1).filter(n=>c[n]===want);
       h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${cTd(hcnt(S,W))}<td>${S.length}</td>${[...Array(45)].map((_,i)=>{ const n=i+1, w2=W&&W.includes(n), cd=c[n]===want; return `<td class="${w2?'hh':cd?'cd':'dim'}${w2&&cd?' rb':''}">${c[n]}</td>`; }).join('')}</tr>`; });
     h+='</table>'; }
-  else if(g==='mock'){ legend='당첨번호 노란 칸 = 모의번호에서 나온 번호 · 출현 칸: ⭕ = 1개 이상 나옴, 빨간 칸 = 하나도 안 나옴';
+  else if(g==='mock'){ legend='모의번호 노란 칸 = 그 회차 당첨번호로 나온 모의번호 · 출현 칸: ⭕ = 1개 이상 나옴, 빨간 칸 = 하나도 안 나옴';
     h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>출현</th><th colspan="7">모의번호</th></tr>`;
     rs.forEach(r=>{ const W=main6(r), a=mockFor(r); if(!a){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>-</td><td colspan="7" class="muted">모의번호 없음</td></tr>`; return; }
-      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${W?W.map(x=>a.includes(x)?`<b class="whit">${x}</b>`:x).join(' '):wTxt(r)}</td>${(()=>{ const k=hcnt(a,W); return k==='-'?'<td>-</td>':k?'<td class="mo">⭕</td>':'<td class="mx"></td>'; })()}${a.map(x=>`<td>${x}</td>`).join('')}</tr>`; });
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${(()=>{ const k=hcnt(a,W); return k==='-'?'<td>-</td>':k?'<td class="mo">⭕</td>':'<td class="mx"></td>'; })()}${hNums(a,W)}</tr>`; });
     h+='</table>'; }
   else { legend='노란 칸 = 그 회차에 나온 번호 · 적중 = 후보 중 나온 개수';
     const rows=rs.map(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } return {r, S:res.set?finalSet(f,r,res):null}; }); const mx=Math.max(1,...rows.map(x=>x.S?x.S.length:0));
