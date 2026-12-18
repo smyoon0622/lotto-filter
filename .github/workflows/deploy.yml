@@ -32,10 +32,13 @@ jobs:
       - name: QR·숫자인식 모듈 받기 (버전 고정)
         run: |
           mkdir -p /tmp/v && cd /tmp/v && npm init -y >/dev/null
-          npm install --no-audit --no-fund tesseract.js@6.0.1 tesseract.js-core@6.1.2 jsqr@1.4.0 @tesseract.js-data/eng@1.0.0
+          npm install --no-audit --no-fund tesseract.js@6.0.1 tesseract.js-core@6.1.2 jsqr@1.4.0 @tesseract.js-data/eng@1.0.0 zxing-wasm@3.1.9
           cd "$GITHUB_WORKSPACE"
           mkdir -p lib/tess/core lib/tess/lang
           cp /tmp/v/node_modules/jsqr/dist/jsQR.js lib/
+          mkdir -p lib/zxing
+          cp /tmp/v/node_modules/zxing-wasm/dist/iife/reader/index.js lib/zxing/zxing-reader.js
+          cp /tmp/v/node_modules/zxing-wasm/dist/reader/zxing_reader.wasm lib/zxing/
           cp /tmp/v/node_modules/tesseract.js/dist/tesseract.min.js /tmp/v/node_modules/tesseract.js/dist/worker.min.js lib/tess/
           cp /tmp/v/node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js /tmp/v/node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js lib/tess/core/
           python -c "import base64;d=open('/tmp/v/node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz','rb').read();open('lib/tess/lang/eng-traineddata.js','w').write('self.__ENG_B64=\"'+base64.b64encode(d).decode()+'\";')"
