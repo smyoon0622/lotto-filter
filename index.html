@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.35";window.APP_BUILT="2026.12.18 17:55";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.36";window.APP_BUILT="2026.12.19 01:25";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -284,7 +284,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hist{position:fixed;top:0;right:0;height:100%;width:min(1180px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:61;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}.hist.on{transform:none}
 .hist-b{overflow:auto;padding:8px 14px 40px;-webkit-overflow-scrolling:touch}
 .ht{border-collapse:collapse;font-size:12.5px}.ht th,.ht td{border:1px solid #dee2e6;padding:3px 5px;text-align:center;white-space:nowrap;min-width:20px}.ht th{background:#343a40;color:#fff;font-weight:600;position:sticky;top:0;z-index:1}.ht td.r{font-weight:700;background:#f8f9fa}.ht tr.nd td{background:#fff9db}.ht tr.nd td.r{background:#ffe066}
-.ht td.hh{background:#ffd43b;font-weight:700}.ht td.zz{background:#ffc9c9;color:#c92a2a;font-weight:700}.ht td.rb{outline:2px solid #e03131;outline-offset:-2px;font-weight:700;color:#e03131}.ht td.cd{background:#e7f5ff;color:#1864ab}.ht td.cd.rb{background:#ffe3e3}.ht td.sep{border-left:3px solid #495057}.ht td.cnt{font-weight:700;color:#1c7ed6}.ht td.mo{color:#2b8a3e;font-weight:700}.ht td.mx{background:#e03131;color:#fff;font-weight:700}.ht td.mu{color:#bbb}.ht td.dim{color:#ced4da}.ht td.z0{background:#e03131 !important;color:#fff !important;font-weight:700}.ht td.z0 .fno{color:#fff}.ht td.bl{background:#1c7ed6;color:#fff}.ht td.gap,.ht th.gap{border:0;background:transparent !important;min-width:14px;padding:0}
+.ht td.hh{background:#ffd43b;font-weight:700}.ht td.zz{background:#ffc9c9;color:#c92a2a;font-weight:700}.ht td.rb{outline:2px solid #e03131;outline-offset:-2px;font-weight:700;color:#e03131}.ht td.cd{background:#e7f5ff;color:#1864ab}.ht td.cd.rb{background:#ffe3e3}.ht td.sep{border-left:3px solid #495057}.ht td.cnt{font-weight:700;color:#1c7ed6}.ht td.mo{color:#2b8a3e;font-weight:700}.ht td.mx{background:#e03131;color:#fff;font-weight:700}.ht td.mu{color:#bbb}.ht td.dim{color:#ced4da}.ht b.whit{background:#ffd43b;padding:0 3px;border-radius:3px}.ht td.z0{background:#e03131 !important;color:#fff !important;font-weight:700}.ht td.z0 .fno{color:#fff}.ht td.bl{background:#1c7ed6;color:#fff}.ht td.gap,.ht th.gap{border:0;background:transparent !important;min-width:14px;padding:0}
 .memo{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:60;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}
 .memo.on{transform:none}
 .memo-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#f8f9fa}
@@ -482,7 +482,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
         <span class="seg viewseg" id="viewSeg"><button data-view="res" class="on">결과 조합 <span id="vcRes"></span></button><button data-view="inv">반대 후보군 <span id="vcInv"></span></button></span>
         <span class="kv selbar"><button class="small" id="btnSelAll">전체 선택</button><button class="small" id="btnSelNone">전체 해제</button><button class="small primary" id="btnExport">txt 내보내기</button><span class="muted" id="selInfo"></span></span>
         <span class="kv">출현범위 <input type="number" id="addMin" value="0" min="0" max="6" style="width:44px">-<input type="number" id="addMax" value="3" min="0" max="6" style="width:44px">
-          <button class="small primary" id="btnAddAll">결과 조합 전체를 조건에 추가</button></span>
+          <button class="small primary" id="btnAddAll">결과 조합 전체를 조건에 추가</button>
+          <button class="small" id="btnAddUnion" title="지금 보고 있는 후보군에 1번 이상 나온 숫자를 모두 모아 하나의 조건(후보숫자)으로 추가합니다">출현 숫자 모음을 조건에 추가</button></span>
       </div>
       <div class="grpbar">
         <b>5게임 그룹</b> <span class="muted" id="grpInfo">결과를 5게임씩 묶습니다</span><br>
@@ -731,10 +732,10 @@ function renderCHist(){ const f=F.find(x=>x.id===HIST.fid); if(!f) return; const
       const S=[...Array(45)].map((_,i)=>i+1).filter(n=>c[n]===want);
       h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${cTd(hcnt(S,W))}<td>${S.length}</td>${[...Array(45)].map((_,i)=>{ const n=i+1, w2=W&&W.includes(n), cd=c[n]===want; return `<td class="${w2?'hh':cd?'cd':'dim'}${w2&&cd?' rb':''}">${c[n]}</td>`; }).join('')}</tr>`; });
     h+='</table>'; }
-  else if(g==='mock'){ legend='출현 칸: ⭕ = 모의번호 중 나온 개수(1개 이상) · 빨간 칸 = 하나도 안 나옴';
+  else if(g==='mock'){ legend='당첨번호 노란 칸 = 모의번호에서 나온 번호 · 출현 칸: ⭕ = 1개 이상 나옴, 빨간 칸 = 하나도 안 나옴';
     h=`<table class="ht"><tr><th>회차</th><th>당첨번호</th><th>출현</th><th colspan="7">모의번호</th></tr>`;
     rs.forEach(r=>{ const W=main6(r), a=mockFor(r); if(!a){ h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td><td>-</td><td colspan="7" class="muted">모의번호 없음</td></tr>`; return; }
-      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${wTxt(r)}</td>${(()=>{ const k=hcnt(a,W); return k==='-'?'<td>-</td>':k?`<td class="mo">⭕ ${k}</td>`:'<td class="mx">0</td>'; })()}${a.map(x=>`<td>${x}</td>`).join('')}</tr>`; });
+      h+=`<tr${rowCls(r)}><td class="r">${r}</td><td>${W?W.map(x=>a.includes(x)?`<b class="whit">${x}</b>`:x).join(' '):wTxt(r)}</td>${(()=>{ const k=hcnt(a,W); return k==='-'?'<td>-</td>':k?'<td class="mo">⭕</td>':'<td class="mx"></td>'; })()}${a.map(x=>`<td>${x}</td>`).join('')}</tr>`; });
     h+='</table>'; }
   else { legend='노란 칸 = 그 회차에 나온 번호 · 적중 = 후보 중 나온 개수';
     const rows=rs.map(r=>{ let res; try{ res=f.compute(r); }catch(e){ res={}; } return {r, S:res.set?finalSet(f,r,res):null}; }); const mx=Math.max(1,...rows.map(x=>x.S?x.S.length:0));
@@ -1432,6 +1433,19 @@ $('btnAddAll').addEventListener('click', ()=>{
   const n=RES.data.length/6;
   ST.conds.push({id:++condSeq, on:true, src:'combo', min:a, max:b, nums:[], combos:RES.data.slice(), name:'결과조합', desc:`${RES.round}회 결과 조합 ${n.toLocaleString()}개와 겹치는 개수`}); save(); renderConds();
   toast(`결과 조합 ${n.toLocaleString()}개를 ${a}-${b} 조건 묶음으로 추가했습니다`);
+});
+
+// 후보군에 1번 이상 나온 숫자 전체 모음 → 직접추가 조건
+function viewNumCounts(){ const c=new Array(46).fill(0); const d=RES.data; for(let i=0;i<d.length;i++) c[d[i]]++;
+  if(VIEW!=='inv') return c; const per=1086008; return c.map((v,x)=>x?per-v:0); } // 숫자 하나가 들어간 전체 조합 = C(44,5)
+$('btnAddUnion').addEventListener('click', ()=>{
+  if(!RES||!RES.total) return toast('먼저 필터링을 실행하세요');
+  const c=viewNumCounts(), nums=[], miss=[]; for(let x=1;x<=45;x++) (c[x]>0?nums:miss).push(x);
+  if(!nums.length) return toast('후보군이 비어 있습니다');
+  const [a,b]=addRange(), nm=VIEW==='inv'?'반대후보 출현숫자':'후보군 출현숫자';
+  ST.conds.push({id:++condSeq, on:true, src:'manual', min:a, max:b, nums, name:nm, desc:`${RES.round}회 ${VIEW==='inv'?'반대 후보군':'결과 조합'}에 1번 이상 나온 숫자 ${nums.length}개${miss.length?` (안 나온 숫자: ${miss.join(',')})`:''}`});
+  save(); renderConds();
+  toast(`${nm} ${nums.length}개를 ${a}-${b} 조건으로 추가했습니다${miss.length?` · 안 나온 숫자 ${miss.join(', ')}`:' · 1~45 전부 나옴'}`);
 });
 
 $('btnRun').addEventListener('click', ()=>{
