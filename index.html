@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.37";window.APP_BUILT="2026.12.19 01:29";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.38";window.APP_BUILT="2026.12.19 22:32";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -284,7 +284,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hist{position:fixed;top:0;right:0;height:100%;width:min(1180px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:61;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}.hist.on{transform:none}
 .hist-b{overflow:auto;padding:8px 14px 40px;-webkit-overflow-scrolling:touch}
 .ht{border-collapse:collapse;font-size:12.5px}.ht th,.ht td{border:1px solid #dee2e6;padding:3px 5px;text-align:center;white-space:nowrap;min-width:20px}.ht th{background:#343a40;color:#fff;font-weight:600;position:sticky;top:0;z-index:1}.ht td.r{font-weight:700;background:#f8f9fa}.ht tr.nd td{background:#fff9db}.ht tr.nd td.r{background:#ffe066}
-.ht td.hh{background:#ffd43b;font-weight:700}.ht td.zz{background:#ffc9c9;color:#c92a2a;font-weight:700}.ht td.rb{outline:2px solid #e03131;outline-offset:-2px;font-weight:700;color:#e03131}.ht td.cd{background:#e7f5ff;color:#1864ab}.ht td.cd.rb{background:#ffe3e3}.ht td.sep{border-left:3px solid #495057}.ht td.cnt{font-weight:700;color:#1c7ed6}.ht td.mo{color:#2b8a3e;font-weight:700}.ht td.mx{background:#e03131;color:#fff;font-weight:700}.ht td.mu{color:#bbb}.ht td.dim{color:#ced4da}.ht b.whit{background:#ffd43b;padding:0 3px;border-radius:3px}.ht td.z0{background:#e03131 !important;color:#fff !important;font-weight:700}.ht td.z0 .fno{color:#fff}.ht td.bl{background:#1c7ed6;color:#fff}.ht td.gap,.ht th.gap{border:0;background:transparent !important;min-width:14px;padding:0}
+.ht td.hh{background:#ffd43b;font-weight:700}.ht td.zz{background:#ffc9c9;color:#c92a2a;font-weight:700}.ht td.rb{outline:2px solid #e03131;outline-offset:-2px;font-weight:700;color:#e03131}.ht td.cd{background:#e7f5ff;color:#1864ab}.ht td.cd.rb{background:#ffe3e3}.ht td.sep{border-left:3px solid #495057}.ht td.cnt{font-weight:700;color:#1c7ed6}.ht td.mo{color:#2b8a3e;font-weight:700}.ht td.mx{background:#e03131;color:#fff;font-weight:700}.ht td.mu{color:#bbb}.ht td.dim{color:#ced4da}.ltab tr.lfail td{background:#fff5f5}.ht b.whit{background:#ffd43b;padding:0 3px;border-radius:3px}.ht td.z0{background:#e03131 !important;color:#fff !important;font-weight:700}.ht td.z0 .fno{color:#fff}.ht td.bl{background:#1c7ed6;color:#fff}.ht td.gap,.ht th.gap{border:0;background:transparent !important;min-width:14px;padding:0}
 .memo{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:60;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}
 .memo.on{transform:none}
 .memo-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#f8f9fa}
@@ -309,6 +309,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 </header>
 <div id="camBox" class="cam-box" style="display:none"><div class="cam-in"><video id="camVid" playsinline muted></video><div class="cam-frame"></div>
   <div class="cam-bar"><span id="camMsg">용지의 QR코드를 네모 안에 맞춰 주세요</span><span><button class="small" id="btnCamFlip">카메라 전환</button> <button class="small primary" id="btnCamDone">완료</button></span></div></div></div>
+<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
 <aside class="hist" id="hist" aria-hidden="true"><div class="memo-h"><b id="histTitle">기록보기</b><span><button id="btnHistMore" class="small">30회 더 보기</button> <button id="btnHistClose" class="small">닫기</button></span></div><div class="hist-b" id="histBody"></div></aside>
 <aside class="memo" id="memo" aria-hidden="true">
   <div class="memo-h"><b>📒 참고 메모</b><button id="btnMemoClose" class="small">닫기</button></div>
@@ -851,8 +852,9 @@ function renderSticky(){
   const el=$('stickyBar'); if(!el) return; const d=drawDate(R), ds=`${d.getUTCFullYear()}.${d.getUTCMonth()+1}.${d.getUTCDate()}`;
   const w=DR[R];
   el.innerHTML=`<b>대상</b><select id="stickySel">${$('selRound').innerHTML}</select><span class="sub">${ds} 추첨</span>`+(w?`<span class="balls">${w.slice(0,6).map(n=>ballHtml(n)).join('')}${ballHtml(w[6],true)}</span>`:`<span class="pend">미추첨</span>`)
-    +(RES&&RES.round!==R?`<span class="sub">· 아래 결과는 ${RES.round}회 기준입니다</span>`:'')+verInfo()+`<button id="btnMemo" class="memo-btn">📒 참고 메모${(()=>{ const n=featAlarms(R).length; return n?`<span class="memo-bell" title="${R}회에 해당하는 참고 특징 ${n}개">🔔${n}</span>`:''; })()}</button>`; renderFeats();
+    +(RES&&RES.round!==R?`<span class="sub">· 아래 결과는 ${RES.round}회 기준입니다</span>`:'')+verInfo()+`<button id="btnLog" class="memo-btn" title="회차별 작업 기록과 1등이 어디서 빠졌는지 분석">📋 작업 기록</button> <button id="btnMemo" class="memo-btn">📒 참고 메모${(()=>{ const n=featAlarms(R).length; return n?`<span class="memo-bell" title="${R}회에 해당하는 참고 특징 ${n}개">🔔${n}</span>`:''; })()}</button>`; renderFeats();
   $('btnMemo').onclick=()=>memoOpen(!$('memo').classList.contains('on'));
+  $('btnLog').onclick=()=>openLog();
   const s=$('stickySel'); s.value=String(R); s.onchange=()=>{ setRound(+s.value); };
 }
 function loadTicketText(){ $('ticketText').value=(ST.ticketText&&ST.ticketText[R])||''; $('ticketSum').textContent=''; $('ticketMsg').textContent=''; if($('ticketText').value) parseTickets(true); if(typeof renderTkSaved==='function') renderTkSaved(); }
@@ -1419,7 +1421,7 @@ $('btnExport').addEventListener('click', ()=>{
     if(buf.length>=200000){ parts.push(buf.join('\n')+'\n'); buf=[]; } });
   if(buf.length) parts.push(buf.join('\n')+'\n');
   const url=URL.createObjectURL(new Blob(parts,{type:'text/plain'})), a=document.createElement('a');
-  a.href=url; a.download=`${RES.round}회_${VIEW==='inv'?'반대후보군':'결과조합'}_${cnt}개.txt`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000);
+  logExport(useSel, cnt); a.href=url; a.download=`${RES.round}회_${VIEW==='inv'?'반대후보군':'결과조합'}_${cnt}개.txt`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000);
   toast(`${cnt.toLocaleString()}개 조합을 txt로 내보냈습니다`);
 });
 function addRange(){ return [Math.max(0,Math.min(6,+$('addMin').value||0)), Math.max(0,Math.min(6,+$('addMax').value||0))]; }
@@ -1434,6 +1436,72 @@ $('btnAddAll').addEventListener('click', ()=>{
   ST.conds.push({id:++condSeq, on:true, src:'combo', min:a, max:b, nums:[], combos:RES.data.slice(), name:'결과조합', desc:`${RES.round}회 결과 조합 ${n.toLocaleString()}개와 겹치는 개수`}); save(); renderConds();
   toast(`결과 조합 ${n.toLocaleString()}개를 ${a}-${b} 조건 묶음으로 추가했습니다`);
 });
+
+/* ---------- 작업 기록(로그) · 1등 제외 분석 (1.0.38) ---------- */
+// 실행할 때마다 조건 스냅샷을 IndexedDB에 저장(묶음 조건은 회차별로 한 번만), 내보내기한 조합도 저장 → 추첨 후 1등을 각 단계에 대입해 어디서 빠졌는지 찾음
+function logList(r){ ST.log=ST.log||{}; return (ST.log[r]=ST.log[r]||[]); }
+function logRun(snap, total, names){ try{
+  const r=snap.round, L=logList(r), id=Date.now(); ST.logB=ST.logB||{};
+  const lite={...snap, act:snap.act.map(x=>{ if(!x.flat) return x; const k=`logb:${r}:${x.id}:${x.flat.length}`; if(!ST.logB[k]){ ST.logB[k]=1; IDB.put(k, x.flat); } return {...x, flat:null, fref:k}; })};
+  IDB.put(`log:${r}:${id}`, lite);
+  L.push({k:'run', t:id, n:total, fs:names.slice(), conds:snap.act.map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0}))});
+  logPrune(); save(); }catch(e){ console.warn('log', e); } }
+function logExport(useSel, cnt){ try{ if(!RES) return; const r=RES.round, L=logList(r), id=Date.now(), max=300000;
+  if(cnt<=max){ const f=new Uint8Array(cnt*6); let j=0; forEachView((i,d,o)=>{ if(useSel&&!isSel(i)) return; for(let q=0;q<6;q++) f[j++]=d[o+q]; }); IDB.put(`loge:${r}:${id}`, f); }
+  L.push({k:'export', t:id, n:cnt, sel:useSel, view:VIEW, stored:cnt<=max}); save(); }catch(e){ console.warn('log', e); } }
+function logPrune(){ const rs=Object.keys(ST.log||{}).map(Number).sort((a,b)=>b-a); const keep=new Set(rs.slice(0,30));
+  rs.forEach(r=>{ if(!keep.has(r)) delete ST.log[r]; });
+  const old=rs.slice(12); if(!old.length) return; // 묶음 데이터는 최근 12회차만
+  Object.keys(ST.logB||{}).forEach(k=>{ const r=+k.split(':')[1]; if(old.includes(r)){ delete ST.logB[k]; IDB.del(k); } }); }
+async function logSnap(r,e){ const s=await IDB.get(`log:${r}:${e.t}`); if(!s) return null;
+  for(const x of s.act){ if(x.fref){ x.flat=await IDB.get(x.fref); if(!x.flat) x.lost=true; } } return s; }
+function rankOf(c,W,b){ const m=c.filter(x=>W.includes(x)).length; return m===6?1:m===5&&c.includes(b)?2:m===5?3:m===4?4:m===3?5:0; }
+function bestRank(flat,W,b){ const S=new Set(W); let best=0; const cnt=[0,0,0,0,0,0]; for(let i=0;i<flat.length;i+=6){ let m=0,hb=false; for(let j=0;j<6;j++){ if(S.has(flat[i+j])) m++; if(flat[i+j]===b) hb=true; } const rk=m===6?1:m===5&&hb?2:m===5?3:m===4?4:m===3?5:0; if(rk){ cnt[rk]++; if(!best||rk<best) best=rk; } } return {best,cnt}; }
+function condKey(x){ return x.name; }
+function diffRuns(a,b){ if(!a) return '첫 실행'; const out=[]; const A=new Map(a.conds.map(x=>[condKey(x),x])), B=new Map(b.conds.map(x=>[condKey(x),x]));
+  B.forEach((x,k)=>{ const y=A.get(k); if(!y) out.push(`+ ${k} ${x.min}-${x.max}`); else if(y.min!==x.min||y.max!==x.max) out.push(`${k} ${y.min}-${y.max} → ${x.min}-${x.max}`); });
+  A.forEach((x,k)=>{ if(!B.has(k)) out.push(`− ${k}`); });
+  const fa=new Set(a.fs), fb=new Set(b.fs); fb.forEach(x=>{ if(!fa.has(x)) out.push(`+ 필터 ${x}`); }); fa.forEach(x=>{ if(!fb.has(x)) out.push(`− 필터 ${x}`); });
+  return out.length?out.join('<br>'):'변경 없음(같은 조건 다시 실행)'; }
+async function analyzeRound(r){ const L=(ST.log||{})[r]||[], w=DR[r]; const W=w?w.slice(0,6):null, b=w?w[6]:null; const rows=[];
+  let prev=null;
+  for(const e of L){ const row={e};
+    if(e.k==='run'){ row.diff=diffRuns(prev,e); prev=e;
+      if(W){ const s=await logSnap(r,e); if(!s) row.miss='기록 데이터 없음'; else { const fails=diagCombo(W,s).filter(x=>!x.pass); row.fails=fails; row.lost=s.act.some(x=>x.lost); } } }
+    else if(e.k==='export' && W && e.stored){ const f=await IDB.get(`loge:${r}:${e.t}`); if(f) row.rank=bestRank(f,W,b); }
+    rows.push(row); }
+  let ticket=null; if(W){ const tk=tkGames((ST.ticketText||{})[r]||''); if(tk.length){ const f=new Uint8Array(tk.length*6); tk.forEach((g,i)=>f.set(g,i*6)); ticket={n:tk.length, ...bestRank(f,W,b)}; } }
+  return {r, W, b, rows, ticket}; }
+const RKN=['','1등','2등','3등','4등','5등'];
+function rankTxt(o){ return o.best?`<b class="${o.best===1?'fok':''}">최고 ${RKN[o.best]}</b> <span class="muted">(${[1,2,3,4,5].filter(k=>o.cnt[k]).map(k=>`${RKN[k]} ${o.cnt[k]}`).join(' · ')})</span>`:'<span class="muted">당첨 없음</span>'; }
+function openLog(){ const rs=Object.keys(ST.log||{}).map(Number).sort((a,b)=>b-a); if(!rs.includes(R)) rs.unshift(R);
+  $('logRound').innerHTML=rs.map(r=>`<option value="${r}">${r}회 (${((ST.log||{})[r]||[]).length}건)${DR[r]?'':' · 추첨 전'}</option>`).join('');
+  $('logRound').value=String(RES?RES.round:R); $('logp').classList.add('on'); renderLog(+$('logRound').value); }
+document.getElementById('btnLogClose').addEventListener('click', ()=>document.getElementById('logp').classList.remove('on'));
+document.getElementById('logRound').addEventListener('change', e=>renderLog(+e.target.value));
+document.getElementById('btnLogAll').addEventListener('click', ()=>renderLogAll());
+async function renderLog(r){ $('logBody').innerHTML='<div class="muted">분석 중…</div>'; const A=await analyzeRound(r);
+  const head=A.W?`<div style="margin:4px 0 8px"><b>${r}회 당첨번호</b> ${A.W.join(' ')} + ${A.b}</div>`:`<div class="muted" style="margin:4px 0 8px">${r}회는 아직 추첨 전이라 기록만 보여줍니다. 추첨 후 다시 열면 단계마다 1등이 살아 있었는지 분석합니다.</div>`;
+  if(!A.rows.length&&!A.ticket){ $('logBody').innerHTML=head+'<div class="muted">이 회차 기록이 없습니다. 1.0.38부터 [실행]·[txt 내보내기]를 할 때마다 자동으로 기록됩니다.</div>'; return; }
+  let n=0; const tr=A.rows.map(x=>{ const e=x.e, tm=new Date(e.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    if(e.k==='run'){ n++; const st=!A.W?'-':x.miss?`<span class="muted">${x.miss}</span>`:x.fails.length?`<span class="fno">✗ 1등 제외</span><div style="font-size:11.5px;text-align:left">${x.fails.map(f=>`<b>${f.name}</b> ${f.val} <span class="muted">(허용 ${f.rng})</span>`).join('<br>')}</div>`:'<span class="fok">✓ 1등 살아있음</span>';
+      return `<tr class="${x.fails&&x.fails.length?'lfail':''}"><td>${n}</td><td>${tm}</td><td>실행</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${x.diff}</td><td>${st}</td></tr>`; }
+    return `<tr><td></td><td>${tm}</td><td>내보내기</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${e.view==='inv'?'반대 후보군':'결과 조합'} ${e.sel?'선택한 것':'전체'} txt${e.stored?'':' (30만 개 초과라 번호는 저장 안 함)'}</td><td>${A.W&&x.rank?rankTxt(x.rank):'-'}</td></tr>`; }).join('');
+  const tk=A.ticket?`<div style="margin-top:10px"><b>구매 용지</b> ${A.ticket.n}게임 · ${rankTxt(A.ticket)}</div>`:'';
+  $('logBody').innerHTML=head+`<table class="ht ltab"><tr><th>#</th><th>시각</th><th>행동</th><th>결과</th><th>바뀐 점 (직전 실행 대비)</th><th>1등</th></tr>${tr}</table>`+tk
+    +`<div class="muted" style="font-size:11.5px;margin-top:8px">1등 칸: 그 실행의 조건·필터설정에 실제 1등 번호를 넣어 본 결과. ✗면 아래 적힌 조건이 1등을 뺀 것 · 묶음 조건(결과조합·반대후보군)도 그때 저장한 묶음으로 확인</div>`; }
+async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석 중…</div>';
+  const rs=Object.keys(ST.log||{}).map(Number).filter(r=>DR[r]).sort((a,b)=>b-a); if(!rs.length){ $('logBody').innerHTML='<div class="muted">추첨이 끝난 회차의 기록이 아직 없습니다. 기록이 쌓이면 여기서 어떤 조건이 1등을 자주 빼는지 모아 보여줍니다.</div>'; return; }
+  const killer={}, rowsH=[]; let kept=0, total=0;
+  for(const r of rs){ const A=await analyzeRound(r); const runs=A.rows.filter(x=>x.e.k==='run'&&x.fails); if(!runs.length) continue; total++;
+    const last=runs[runs.length-1], first=runs.findIndex(x=>x.fails.length); if(!last.fails.length) kept++;
+    last.fails.forEach(f=>{ const nm=f.name.replace(/ \(묶음.*\)$/,''); (killer[nm]=killer[nm]||{n:0,rs:[]}).n++; killer[nm].rs.push(r); });
+    const ex=A.rows.filter(x=>x.rank).pop();
+    rowsH.push(`<tr><td>${r}</td><td>${runs.length}번</td><td>${first<0?'<span class="fok">끝까지 살아있음</span>':`${first+1}번째 실행에서 처음 제외`}</td><td style="text-align:left">${last.fails.length?last.fails.map(f=>f.name.replace(/ \(묶음.*\)$/,'')).join(', '):'-'}</td><td>${ex?rankTxt(ex.rank):'-'}</td><td>${A.ticket?rankTxt(A.ticket):'-'}</td></tr>`); }
+  const ks=Object.entries(killer).sort((a,b)=>b[1].n-a[1].n);
+  $('logBody').innerHTML=`<div style="margin:4px 0 8px"><b>기록된 ${total}개 회차</b> 중 마지막 실행에 1등이 남아 있던 회차 <b>${kept}개</b></div>
+    <b>마지막 실행에서 1등을 뺀 조건 (많은 순)</b><table class="ht" style="margin:4px 0 12px"><tr><th>조건</th><th>1등 뺀 회차 수</th><th>회차</th></tr>${ks.map(([k,v])=>`<tr><td>${k}</td><td class="cnt">${v.n}</td><td style="text-align:left">${v.rs.join(', ')}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">없음</td></tr>'}</table>
+    <b>회차별</b><table class="ht"><tr><th>회차</th><th>실행</th><th>1등 제외 시점</th><th>마지막 실행에서 1등 뺀 조건</th><th>마지막 내보내기</th><th>구매 용지</th></tr>${rowsH.join('')}</table>`; }
 
 // 후보군에 1번 이상 나온 숫자 전체 모음 → 직접추가 조건
 function viewNumCounts(){ const c=new Array(46).fill(0); const d=RES.data; for(let i=0;i<d.length;i++) c[d[i]]++;
@@ -1472,7 +1540,7 @@ $('btnRun').addEventListener('click', ()=>{
     $('resCount').textContent=m.total.toLocaleString()+'개'; $('resCost').textContent=`모두 구매 시 ${wonText(m.total*1000)} (1게임 1,000원)`;
     $('resInfo').textContent=`전체 8,145,060개 중 ${(m.total/8145060*100).toFixed(3)}% 남음 · 조건 ${(conds.length+six.length+packN).toLocaleString()}개 + 필터설정 ${names.length}개 · ${((performance.now()-t0)/1000).toFixed(1)}초`+(m.total>m.data.length/6?` · 앞 ${(m.data.length/6).toLocaleString()}개만 보관`:'');
     renderVList(); renderRank(); renderGrpInfo(); renderRoundInfo(); autoDiag();
-    saveLastRes();
+    saveLastRes(); logRun(snap, m.total, names);
   };
   const sc=slipCfg(runRound); cfg.ex=sc.ex; cfg.fx=sc.fx;
   worker.postMessage({conds, six, packs, setPacks, fs:cfg, cap:8145060, win: DR[runRound] ? DR[runRound].slice(0,7) : null});
@@ -1725,8 +1793,8 @@ $('btnTicketAdd').addEventListener('click', ()=>{
 
 
 /* ---------- combo diagnosis ---------- */
-function diagCombo(c){
-  const snap = RES && RES.snap;
+function diagCombo(c, snapArg){
+  const snap = snapArg || (RES && RES.snap);
   const S=new Set(c), rows=[]; const ov=nums=>nums.filter(x=>S.has(x)).length;
   const inR=(k,a,b)=>k>=a&&k<=b;
   // user conditions
@@ -2041,11 +2109,12 @@ function showRes(v){ RES={total:v.total, data:v.data, round:v.round, snap:v.snap
   $('resCount').textContent=v.total.toLocaleString()+'개'; $('resCost').textContent=`모두 구매 시 ${wonText(v.total*1000)} (1게임 1,000원)`;
   $('resInfo').textContent=(v.info||'')+' · 저장된 결과'; $('prog').style.width='100%';
   renderVList(); renderRank(); renderGrpInfo(); renderRoundInfo(); }
-function exportState(){ return JSON.stringify({app:'lotto-base-filter', ver:window.APP_VERSION, saved:new Date().toISOString(), state:ST, res:resPack(), round:R}, packRep); }
+async function logDump(){ const o={}; for(const r of Object.keys(ST.log||{})) for(const e of ST.log[r]){ const k=(e.k==='run'?'log:':'loge:')+r+':'+e.t; const v=await IDB.get(k); if(v) o[k]=v; } for(const k of Object.keys(ST.logB||{})){ const v=await IDB.get(k); if(v) o[k]=v; } return o; }
+function exportState(logs){ return JSON.stringify({app:'lotto-base-filter', ver:window.APP_VERSION, saved:new Date().toISOString(), state:ST, res:resPack(), round:R, logs:logs||null}, packRep); }
 $('btnBackup').addEventListener('click', ()=>{ if(ST.conds.some(c=>c.loading)) return toast('큰 조건 묶음을 불러오는 중입니다. 잠시 후 다시 눌러 주세요');
-  const blob=new Blob([exportState()],{type:'application/json'}); const a=document.createElement('a');
+  toast('설정 파일 만드는 중…'); logDump().then(logs=>{ const blob=new Blob([exportState(logs)],{type:'application/json'}); const a=document.createElement('a');
   const d=new Date(), p2=x=>String(x).padStart(2,'0'); a.href=URL.createObjectURL(blob); a.download=`로또필터_설정_${R}회_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.json`; document.body.appendChild(a); a.click(); a.remove();
-  const mb=blob.size/1048576; toast(`설정 파일을 저장했습니다 (${mb<1?Math.ceil(blob.size/1024)+'KB':mb.toFixed(1)+'MB'} · 조건 ${ST.conds.length}개${RES?` · 결과 ${RES.total.toLocaleString()}개 포함`:''})`); });
+  const mb=blob.size/1048576; toast(`설정 파일을 저장했습니다 (${mb<1?Math.ceil(blob.size/1024)+'KB':mb.toFixed(1)+'MB'} · 조건 ${ST.conds.length}개${RES?` · 결과 ${RES.total.toLocaleString()}개 포함`:''} · 작업 기록 포함)`); }); });
 $('fileRestore').addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); toast('설정 파일을 읽는 중…');
   r.onload=async ()=>{ try{ const js=JSON.parse(r.result, packRev); if(!js.state) throw new Error('설정 파일이 아닙니다');
       Object.keys(ST).forEach(k=>delete ST[k]); Object.assign(ST, js.state); (ST.conds||[]).forEach(c=>{ delete c.loading; });
@@ -2054,6 +2123,7 @@ $('fileRestore').addEventListener('change', e=>{ const f=e.target.files[0]; if(!
       const big=(ST.conds||[]).filter(c=>c.combos instanceof Uint8Array && c.combos.length>1500000);
       for(const c of big) await IDB.put('c'+c.id, c.combos);
       if(js.res) await IDB.put('lastRes', js.res); else await IDB.del('lastRes');
+      if(js.logs) for(const k of Object.keys(js.logs)) await IDB.put(k, js.logs[k]);
       toast('설정을 불러왔습니다. 다시 엽니다'); setTimeout(()=>location.reload(),500); }
     catch(err){ toast('불러오기 실패: '+err.message); } }; r.readAsText(f,'utf-8'); e.target.value=''; });
 
