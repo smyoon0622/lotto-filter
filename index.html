@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.47";window.APP_BUILT="2026.12.20 12:41";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.48";window.APP_BUILT="2026.12.20 13:58";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -311,7 +311,7 @@ aside.hist{max-height:none;overflow:hidden;border:0;border-radius:0;margin-top:0
 </header>
 <div id="camBox" class="cam-box" style="display:none"><div class="cam-in"><video id="camVid" playsinline muted></video><div class="cam-frame"></div>
   <div class="cam-bar"><span id="camMsg">용지의 QR코드를 네모 안에 맞춰 주세요</span><span><button class="small" id="btnCamFlip">카메라 전환</button> <button class="small primary" id="btnCamDone">완료</button></span></div></div></div>
-<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnProc" class="small primary">🔁 내 절차 과거 회차로 돌려보기</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
+<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
 <aside class="hist" id="hist" aria-hidden="true"><div class="memo-h"><b id="histTitle">기록보기</b><span><button id="btnHistMore" class="small">30회 더 보기</button> <button id="btnHistClose" class="small">닫기</button></span></div><div class="hist-b" id="histBody"></div></aside>
 <aside class="memo" id="memo" aria-hidden="true">
   <div class="memo-h"><b>📒 참고 메모</b><button id="btnMemoClose" class="small">닫기</button></div>
@@ -500,18 +500,9 @@ aside.hist{max-height:none;overflow:hidden;border:0;border-radius:0;margin-top:0
   </div>
 </section>
 
-<section class="panel">
-  <h2><span class="step">5</span> 재조건 실험 (지난 회차 백테스트)</h2>
-  <div class="muted">기본 후보군을 결과 조합 0-5로 다시 넣고 필출 조건 하나(또는 두 개)를 최소 0으로 풀었을 때 새로 생기는 후보군을 지난 회차에 그대로 적용해 봅니다. 0-5 묶음은 기본 후보군 자신만 지우므로, "조건 X를 0으로 풀기"의 결과는 정확히 "조건 X 하나만 부족해서 탈락했던 조합"입니다. 현재 3단계 카드 범위·사용 여부와 2단계 필터설정을 그대로 씁니다.</div>
-  <div class="row" style="margin:10px 0">
-    <label class="kv">회차 <input type="number" id="btFrom" style="width:70px">~<input type="number" id="btTo" style="width:70px"></label>
-    <label class="kv"><input type="checkbox" id="btPair" checked> 두 조건 동시 완화도 보기</label>
-    <label class="kv"><input type="checkbox" id="btNoFS"> 2단계 필터설정 빼고 실험</label>
-    <button class="primary" id="btnBT">실험 실행</button><button class="small" id="btnBTStop">중지</button>
-    <span class="muted" id="btMsg"></span>
-  </div>
-  <div class="bar"><i id="btProg"></i></div>
-  <div id="btOut"></div>
+<section class="panel" id="procSec">
+  <h2><span class="step">5</span> 과거 회차로 내 절차 돌려보기</h2>
+  <div id="procBox"></div>
 </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -974,7 +965,8 @@ function fsRow(id, label, ph, noInput){ const s=ST.fs[id]||{on:false,v:''};
 function fsChk(id, label, sub){ const s=ST.fs[id]||{on:false};
   return `<label class="fs-chk"><input type="checkbox" data-fs="${id}" ${s.on?'checked':''}><span>${label}${sub?`<br><small>${sub}</small>`:''}</span></label>`; }
 const DEC=[651080, 1016640, 1016640, 1016640, 1016640, 1016640, 651080, 651080, 651080, 651080];
-function renderFS(){
+function renderFS(){ $('fsBox').innerHTML=fsHtml(); }
+function fsHtml(){
   const L = latest(), P = DR[R-1];
   const pTxt = P ? `${R-1}회: ${P.slice(0,6).map(pad2).join(',')}` : `${R-1}회 데이터 없음`;
   const pbTxt = P ? `${pTxt}/${pad2(P[6])}` : pTxt;
@@ -1016,7 +1008,7 @@ function renderFS(){
   h.push(`<div class="fs-sec"><div class="fs-h">끝수 10그룹</div>
     ${GE.map((g,i)=>fsRow('e'+i,g.nums.map(pad2).join(','),i<5?'0-5, 0-3':'0-4, 0-3')).join('')}
     ${fsRow('ecnt','끝수 10그룹에 대한 그룹수 필터','2-6, 3-6')}</div>`);
-  $('fsBox').innerHTML = h.join('');
+  return h.join('');
 }
 $('fsBox').addEventListener('change', e=>{ const t=e.target;
   if(t.dataset.fslink){ const s=ST.fs[t.dataset.fslink]=ST.fs[t.dataset.fslink]||{on:true,v:''};
@@ -1519,16 +1511,24 @@ async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석
 const PROC_DEF=[{t:'run'},{t:'res',a:0,b:5},{t:'relax'},{t:'run'},{t:'inv',a:0,b:4},{t:'run'}];
 const PROC_T={base:'시작 조건 (베이스 켜짐·출현범위·필터설정)', run:'실행', cond:'조건 넣기·출현범위 정하기', res:'결과 조합 재조건화', inv:'반대 후보군 재조건화', relax:'조건완화', soft:'점수 방식 켜기'};
 var PROC_STOP=false, REPLAY=false;
+const PROC_OPEN=new Set();
+function procFsHtml(x){ const k=ST.fs; ST.fs=x.fsv=x.fsv||{}; try{ return fsHtml(); } finally { ST.fs=k; } }
+function procFsEv(e){ const pf=e.target.closest('[data-pfs]'); if(!pf) return false; const st=procSteps()[+pf.dataset.pfs]; const fs=st.fsv=st.fsv||{}, t=e.target;
+  if(t.dataset.fslink){ const q=fs[t.dataset.fslink]=fs[t.dataset.fslink]||{on:true,v:''}; q.link=t.checked; save(); $('procBox').innerHTML=procHtml(); return true; }
+  if(t.dataset.fs) (fs[t.dataset.fs]=fs[t.dataset.fs]||{v:''}).on=t.checked; else if(t.dataset.fsv) (fs[t.dataset.fsv]=fs[t.dataset.fsv]||{on:false}).v=t.value.trim(); save(); return true; }
 function procBaseSnap(){ const en={}, rg={}; F.forEach(f=>{ en[f.id]=enabled(f); rg[f.id]=rangeOf(f).slice(); }); return {t:'base', en, rg, fs:ST.fsAll!==false?1:0, fsv:JSON.parse(JSON.stringify(ST.fs||{}))}; }
 function procFix(P){ if(!P.some(x=>x.t==='base')) P.unshift(procBaseSnap()); P.forEach(x=>{ if(x.t==='relax'&&!x.list) x.list=(ST.relax||[]).map(r=>({...r})); }); return P; }
 function procDefault(){ return procFix(JSON.parse(JSON.stringify(ST.procDef&&ST.procDef.length?ST.procDef:PROC_DEF))); }
 function procSteps(){ ST.proc=ST.proc&&ST.proc.length?procFix(ST.proc):procDefault(); return ST.proc; }
-function procHtml(){ const P=procSteps(); return `<div class="proc"><b>🔁 내 절차</b> <span class="muted">— 과거 회차에서는 그 회차의 베이스 후보숫자만 새로 계산합니다. 켜짐·출현범위·필터설정·조건완화는 모두 아래 절차에 적힌 대로 씁니다 (지금 화면 설정, 직접추가 조건, 후보숫자 수기 수정, 번호판 고정·제외는 쓰지 않음)</span>
+function procHtml(){ const P=procSteps(); return `<div class="proc"><div class="muted" style="margin-bottom:6px">과거 회차에서는 <b>베이스 조건과 그 후보숫자만</b> 가져옵니다. 켜짐·출현범위·2단계 필터설정·조건완화·순서는 모두 아래 절차에 적은 대로 따릅니다. 화면의 1~4단계 설정, 직접추가 조건, 후보숫자 수기 수정, 번호판 고정·제외는 쓰지 않습니다.</div><b>🔁 내 절차</b>
   <ol id="procList">${P.map((x,i)=>`<li><select data-pi="${i}" data-pk="t">${Object.entries(PROC_T).map(([k,v])=>`<option value="${k}"${x.t===k?' selected':''}>${v}</option>`).join('')}</select>
     ${x.t==='res'||x.t==='inv'?` 출현범위 <input type="number" data-pi="${i}" data-pk="a" value="${x.a??0}" min="0" max="6" style="width:42px">-<input type="number" data-pi="${i}" data-pk="b" value="${x.b??5}" min="0" max="6" style="width:42px">`:''}
-    ${x.t==='base'?` <details style="display:inline-block;vertical-align:top"><summary>베이스 ${F.filter(f=>x.en[f.id]).length}개 켬 · 2단계 필터설정 ${x.fs?'적용':'안 함'} (눌러서 보기·고치기)</summary>
-      <div style="margin:4px 0 6px;max-width:760px">${F.map(f=>{ const g=x.rg[f.id]||f.range; return `<label style="display:inline-block;min-width:235px;font-size:12px;margin:1px 0"><input type="checkbox" data-pi="${i}" data-pk="en" data-fid="${f.id}"${x.en[f.id]?' checked':''}> ${escH(nameOf(f))} <input type="number" data-pi="${i}" data-pk="rga" data-fid="${f.id}" value="${g[0]}" min="0" max="6" style="width:46px;padding:2px 4px">-<input type="number" data-pi="${i}" data-pk="rgb" data-fid="${f.id}" value="${g[1]}" min="0" max="6" style="width:46px;padding:2px 4px"></label>`; }).join('')}
-      <div style="margin-top:4px"><label><input type="checkbox" data-pi="${i}" data-pk="fs"${x.fs?' checked':''}> 2단계 필터설정 적용 (담아 둔 값)</label> <button class="small" data-pbsnap="${i}">지금 화면 설정으로 다시 담기</button></div></div></details>`:''}
+    ${x.t==='base'?`<div style="margin:4px 0 6px 4px">
+      <details data-pop="b${i}"${PROC_OPEN.has('b'+i)?' open':''}><summary><b>베이스 조건</b> ${F.filter(f=>x.en[f.id]).length}개 켬 · 출현범위 <span class="muted">(과거 회차에서는 후보숫자만 새로 계산)</span></summary>
+      <div style="margin:4px 0 6px;max-width:780px">${F.map(f=>{ const g=x.rg[f.id]||f.range; return `<label style="display:inline-block;min-width:235px;font-size:12px;margin:1px 0"><input type="checkbox" data-pi="${i}" data-pk="en" data-fid="${f.id}"${x.en[f.id]?' checked':''}> ${escH(nameOf(f))} <input type="number" data-pi="${i}" data-pk="rga" data-fid="${f.id}" value="${g[0]}" min="0" max="6" style="width:46px;padding:2px 4px">-<input type="number" data-pi="${i}" data-pk="rgb" data-fid="${f.id}" value="${g[1]}" min="0" max="6" style="width:46px;padding:2px 4px"></label>`; }).join('')}
+      <div style="margin-top:4px"><button class="small" data-pbsnap="${i}">3단계 화면의 켜짐·출현범위 가져오기</button></div></div></details>
+      <details data-pop="f${i}"${PROC_OPEN.has('f'+i)?' open':''}><summary><b>2단계 필터설정</b> <label onclick="event.stopPropagation()"><input type="checkbox" data-pi="${i}" data-pk="fs"${x.fs?' checked':''}> 적용</label> <span class="muted">(이 절차 전용 · 화면의 2단계와 따로 저장)</span></summary>
+      <div style="margin:4px 0 6px;max-width:900px"><div style="margin-bottom:6px"><button class="small" data-pfsnap="${i}">2단계 화면 설정 가져오기</button> <button class="small" data-pfsoff="${i}">전체 해제</button></div><div class="fs pfs" data-pfs="${i}">${procFsHtml(x)}</div></div></details></div>`:''}
     ${x.t==='relax'?` <span class="muted" style="font-size:12px">${(x.list||[]).map(r=>`${escH(relaxLabel(r.key))} ${r.min}-${r.max}`).join(' · ')||'없음'}</span> <button class="small" data-prsnap="${i}">지금 조건완화 설정 담기</button>`:''}
     ${x.t==='soft'?` <input type="number" data-pi="${i}" data-pk="a" value="${x.a??1}" min="0" max="10" style="width:42px">개까지 틀려도 통과`:''}
     ${x.t==='cond'?` <select data-pi="${i}" data-pk="key">${relaxOptions(x.key||'f:all')}</select> <select data-pi="${i}" data-pk="off"><option value="0"${x.off?'':' selected'}>넣기</option><option value="1"${x.off?' selected':''}>빼기(끄기)</option></select>${x.off?'':` 출현범위 <input type="number" data-pi="${i}" data-pk="a" value="${x.a??0}" min="0" max="6" style="width:42px">-<input type="number" data-pi="${i}" data-pk="b" value="${x.b??3}" min="0" max="6" style="width:42px">`}`:''}
@@ -1539,28 +1539,31 @@ function procHtml(){ const P=procSteps(); return `<div class="proc"><b>🔁 내 
   · 최근 <input type="number" id="procN" value="${ST.procN||20}" min="3" max="200" style="width:56px">회차 <button class="small primary" id="btnProcGo">돌려보기 시작</button> <button class="small" id="btnProcStop">중지</button>
   <div class="muted" style="font-size:11.5px;margin-top:4px">한 회차에 실행 단계 수 × 2~9초 걸립니다 (20회차·실행 3번이면 약 3~8분). 돌리는 동안 화면을 그대로 두세요. 끝나면 지금 설정으로 되돌립니다.</div>
   <div id="procOut" style="margin-top:8px"></div></div>`; }
-function openProc(){ $('logp').classList.add('on'); $('logBody').innerHTML=procHtml(); }
-document.getElementById('btnProc').addEventListener('click', openProc);
-document.getElementById('logBody').addEventListener('change', e=>{ const i=e.target.dataset.pi; if(i===undefined) return; const P=procSteps(), k=e.target.dataset.pk;
-  if(k==='t'){ const t=e.target.value; P[+i]=t==='base'?procBaseSnap():t==='relax'?{t, list:(ST.relax||[]).map(r=>({...r}))}:t==='cond'?{t, key:'f:all', a:0, b:3, off:0}:{t, a:t==='inv'?0:t==='soft'?1:0, b:t==='inv'?4:5}; save(); $('logBody').innerHTML=procHtml(); }
+function openProc(){ const b=$('procBox'); if(b) b.innerHTML=procHtml(); }
+document.getElementById('procBox').addEventListener('change', e=>{ if(procFsEv(e)) return; const i=e.target.dataset.pi; if(i===undefined) return; const P=procSteps(), k=e.target.dataset.pk;
+  if(k==='t'){ const t=e.target.value; P[+i]=t==='base'?procBaseSnap():t==='relax'?{t, list:(ST.relax||[]).map(r=>({...r}))}:t==='cond'?{t, key:'f:all', a:0, b:3, off:0}:{t, a:t==='inv'?0:t==='soft'?1:0, b:t==='inv'?4:5}; save(); $('procBox').innerHTML=procHtml(); }
   else if(k==='en'){ P[+i].en[e.target.dataset.fid]=e.target.checked; save(); }
   else if(k==='rga'||k==='rgb'){ const fid=e.target.dataset.fid, f=F.find(z=>z.id===fid), g=(P[+i].rg[fid]||f.range).slice(); g[k==='rga'?0:1]=Math.max(0,Math.min(6,+e.target.value||0)); P[+i].rg[fid]=g; save(); }
   else if(k==='fs'){ P[+i].fs=e.target.checked?1:0; save(); }
-  else if(k==='key'){ P[+i].key=e.target.value; save(); } else if(k==='off'){ P[+i].off=+e.target.value; save(); $('logBody').innerHTML=procHtml(); } else { P[+i][k]=Math.max(0,Math.min(6,+e.target.value||0)); save(); } });
-document.getElementById('logBody').addEventListener('click', e=>{ const t=e.target;
-  if(t.dataset.pdel!==undefined){ procSteps().splice(+t.dataset.pdel,1); save(); $('logBody').innerHTML=procHtml(); }
-  else if(t.dataset.pbsnap!==undefined){ procSteps()[+t.dataset.pbsnap]=procBaseSnap(); save(); $('logBody').innerHTML=procHtml(); toast('지금 화면의 베이스 켜짐·출현범위·필터설정을 시작 조건에 담았습니다'); }
-  else if(t.dataset.prsnap!==undefined){ procSteps()[+t.dataset.prsnap].list=(ST.relax||[]).map(r=>({...r})); save(); $('logBody').innerHTML=procHtml(); toast('지금 조건완화 설정을 이 단계에 담았습니다'); }
-  else if(t.id==='btnProcAdd'){ procSteps().push({t:'run'}); save(); $('logBody').innerHTML=procHtml(); }
-  else if(t.id==='btnProcDef'){ ST.proc=procDefault(); save(); $('logBody').innerHTML=procHtml(); toast('기본 절차를 불러왔습니다'); }
+  else if(k==='key'){ P[+i].key=e.target.value; save(); } else if(k==='off'){ P[+i].off=+e.target.value; save(); $('procBox').innerHTML=procHtml(); } else { P[+i][k]=Math.max(0,Math.min(6,+e.target.value||0)); save(); } });
+document.getElementById('procBox').addEventListener('click', e=>{ const t=e.target;
+  if(t.dataset.pdel!==undefined){ procSteps().splice(+t.dataset.pdel,1); save(); $('procBox').innerHTML=procHtml(); }
+  else if(t.dataset.pbsnap!==undefined){ const st=procSteps()[+t.dataset.pbsnap], sn=procBaseSnap(); st.en=sn.en; st.rg=sn.rg; save(); $('procBox').innerHTML=procHtml(); toast('3단계 화면의 켜짐·출현범위를 가져왔습니다'); }
+  else if(t.dataset.pfsnap!==undefined){ procSteps()[+t.dataset.pfsnap].fsv=JSON.parse(JSON.stringify(ST.fs||{})); save(); $('procBox').innerHTML=procHtml(); toast('2단계 화면 설정을 이 절차로 가져왔습니다'); }
+  else if(t.dataset.pfsoff!==undefined){ const st=procSteps()[+t.dataset.pfsoff]; Object.values(st.fsv||{}).forEach(q=>q.on=false); save(); $('procBox').innerHTML=procHtml(); }
+  else if(t.dataset.prsnap!==undefined){ procSteps()[+t.dataset.prsnap].list=(ST.relax||[]).map(r=>({...r})); save(); $('procBox').innerHTML=procHtml(); toast('지금 조건완화 설정을 이 단계에 담았습니다'); }
+  else if(t.id==='btnProcAdd'){ procSteps().push({t:'run'}); save(); $('procBox').innerHTML=procHtml(); }
+  else if(t.id==='btnProcDef'){ ST.proc=procDefault(); save(); $('procBox').innerHTML=procHtml(); toast('기본 절차를 불러왔습니다'); }
   else if(t.id==='btnProcSetDef'){ ST.procDef=JSON.parse(JSON.stringify(procSteps())); save(); toast('지금 절차를 기본 절차로 저장했습니다'); }
   else if(t.id==='btnProcSave'){ const n=$('procName').value.trim(); if(!n) return toast('절차 이름을 넣어 주세요'); ST.procs=ST.procs||{}; const ex=!!ST.procs[n];
     if(ex && t.dataset.confirm!==n){ t.dataset.confirm=n; t.textContent='덮어쓰기?'; return toast(`"${n}" 절차가 이미 있습니다. 한 번 더 누르면 덮어씁니다`); }
-    ST.procs[n]=JSON.parse(JSON.stringify(procSteps())); save(); $('logBody').innerHTML=procHtml(); $('procSel').value=n; toast(`"${n}" 절차를 저장했습니다`); }
-  else if(t.id==='btnProcLoad'){ const n=$('procSel').value; if(!n||!(ST.procs||{})[n]) return toast('저장한 절차가 없습니다'); ST.proc=JSON.parse(JSON.stringify(ST.procs[n])); save(); $('logBody').innerHTML=procHtml(); $('procSel').value=n; $('procName').value=n; toast(`"${n}" 절차를 불러왔습니다`); }
-  else if(t.id==='btnProcDel'){ const n=$('procSel').value; if(!n||!(ST.procs||{})[n]) return; if(t.dataset.confirm!==n){ t.dataset.confirm=n; t.textContent='정말 삭제?'; return; } delete ST.procs[n]; save(); $('logBody').innerHTML=procHtml(); toast(`"${n}" 절차를 삭제했습니다`); }
+    ST.procs[n]=JSON.parse(JSON.stringify(procSteps())); save(); $('procBox').innerHTML=procHtml(); $('procSel').value=n; toast(`"${n}" 절차를 저장했습니다`); }
+  else if(t.id==='btnProcLoad'){ const n=$('procSel').value; if(!n||!(ST.procs||{})[n]) return toast('저장한 절차가 없습니다'); ST.proc=JSON.parse(JSON.stringify(ST.procs[n])); save(); $('procBox').innerHTML=procHtml(); $('procSel').value=n; $('procName').value=n; toast(`"${n}" 절차를 불러왔습니다`); }
+  else if(t.id==='btnProcDel'){ const n=$('procSel').value; if(!n||!(ST.procs||{})[n]) return; if(t.dataset.confirm!==n){ t.dataset.confirm=n; t.textContent='정말 삭제?'; return; } delete ST.procs[n]; save(); $('procBox').innerHTML=procHtml(); toast(`"${n}" 절차를 삭제했습니다`); }
   else if(t.id==='btnProcStop'){ PROC_STOP=true; }
   else if(t.id==='btnProcGo'){ ST.procN=Math.max(3,Math.min(200,+$('procN').value||20)); save(); procReplay(ST.procN); } });
+document.getElementById('procBox').addEventListener('toggle', e=>{ const d=e.target; if(d.dataset&&d.dataset.pop){ if(d.open) PROC_OPEN.add(d.dataset.pop); else PROC_OPEN.delete(d.dataset.pop); } }, true);
+document.getElementById('procBox').addEventListener('input', e=>{ if(e.target.dataset.fsv) procFsEv(e); });
 function procCond(st){ const key=st.key||'f:all', a=+st.a||0, b=st.b??6, off=!!st.off;
   if(key.startsWith('f:')){ const id=key.slice(2); ST.enabled[id]=!off; if(!off) ST.ranges[id]=[a,b]; refreshBase(true); recomputeBT(); }
   ST.conds.forEach(c=>{ if(!relaxMatch(c,key)) return; c.on=!off; if(!off){ c.min=a; c.max=b; if(c.items) c.items.forEach(x=>{x.min=a;x.max=b;}); } });
@@ -2078,7 +2081,7 @@ function fsFailNames(c, cfg){
   if(cfg.hist){ for(const dw of cfg.hist.draws){ const m=dw.slice(0,6).filter(x=>S.has(x)).length, b=S.has(dw[6]); if((m===6&&cfg.hist.h1)||(m===5&&b&&cfg.hist.h2)||(m===5&&!b&&cfg.hist.h3)){ out.push('역대 당첨 제거'); break; } } }
   return out;
 }
-function btInit(){ const L=latest(); if(!$('btTo').value) $('btTo').value=L; if(!$('btFrom').value) $('btFrom').value=Math.max(1060,L-29); }
+function btInit(){}
 function btRound(r){ return new Promise((ok,fail)=>{
   const soft=[], ids=[];
   F.forEach(f=>{ if(!enabled(f)) return; let res; try{res=f.compute(r);}catch(e){return;} if(!res.set) return; const [mn,mx]=rangeOf(f); soft.push({min:mn,max:mx,nums:finalSet(f,r,res)}); ids.push(f.id); });
@@ -2089,17 +2092,7 @@ function btRound(r){ return new Promise((ok,fail)=>{
   w.postMessage({conds:[], six:[], packs:[], setPacks:[], fs:cfg, cap:0, soft, win:DR[r].slice(0,7)});
 }); }
 let BTI=0, BTN=1;
-$('btnBTStop').addEventListener('click', ()=>{ BTSTOP=true; if(BTW) BTW.terminate(); $('btMsg').textContent='중지했습니다'; });
-$('btnBT').addEventListener('click', async ()=>{
-  const a=+$('btFrom').value, b=+$('btTo').value; const rounds=[]; for(let r=Math.max(a,300); r<=Math.min(b,latest()); r++) if(DR[r]&&DR[r-1]) rounds.push(r);
-  if(!rounds.length) return toast('실험할 회차가 없습니다');
-  BTSTOP=false; BTN=rounds.length; const rows=[]; const t0=performance.now();
-  for(BTI=0; BTI<rounds.length; BTI++){ if(BTSTOP) break; const r=rounds[BTI];
-    $('btMsg').textContent=`${r}회 계산 중… (${BTI+1}/${rounds.length})`;
-    try{ const m=await btRound(r); m.round=r; rows.push(m); }catch(e){ if(BTSTOP) break; rows.push({round:r, err:e.message||String(e)}); }
-    renderBT(rows); }
-  $('btProg').style.width='100%'; $('btMsg').textContent=`${rows.length}개 회차 완료 · ${((performance.now()-t0)/1000).toFixed(0)}초`;
-});
+
 function renderBT(rows){
   const ok=rows.filter(r=>!r.err); if(!ok.length){ $('btOut').innerHTML=rows.map(r=>`<div class="err">${r.round}회: ${r.err}</div>`).join(''); return; }
   const TOT=8145060, N=ok.length;
@@ -2410,7 +2403,7 @@ renderAll();
 renderConds();
 renderRoundInfo();
 renderRs();
-btInit();
+btInit(); openProc();
 renderSlip();
 renderSoft();
 if(window.STANDALONE) standaloneInit();
