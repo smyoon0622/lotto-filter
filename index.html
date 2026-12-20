@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.38";window.APP_BUILT="2026.12.19 22:32";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.39";window.APP_BUILT="2026.12.20 09:03";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -284,7 +284,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hist{position:fixed;top:0;right:0;height:100%;width:min(1180px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:61;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}.hist.on{transform:none}
 .hist-b{overflow:auto;padding:8px 14px 40px;-webkit-overflow-scrolling:touch}
 .ht{border-collapse:collapse;font-size:12.5px}.ht th,.ht td{border:1px solid #dee2e6;padding:3px 5px;text-align:center;white-space:nowrap;min-width:20px}.ht th{background:#343a40;color:#fff;font-weight:600;position:sticky;top:0;z-index:1}.ht td.r{font-weight:700;background:#f8f9fa}.ht tr.nd td{background:#fff9db}.ht tr.nd td.r{background:#ffe066}
-.ht td.hh{background:#ffd43b;font-weight:700}.ht td.zz{background:#ffc9c9;color:#c92a2a;font-weight:700}.ht td.rb{outline:2px solid #e03131;outline-offset:-2px;font-weight:700;color:#e03131}.ht td.cd{background:#e7f5ff;color:#1864ab}.ht td.cd.rb{background:#ffe3e3}.ht td.sep{border-left:3px solid #495057}.ht td.cnt{font-weight:700;color:#1c7ed6}.ht td.mo{color:#2b8a3e;font-weight:700}.ht td.mx{background:#e03131;color:#fff;font-weight:700}.ht td.mu{color:#bbb}.ht td.dim{color:#ced4da}.ltab tr.lfail td{background:#fff5f5}.ht b.whit{background:#ffd43b;padding:0 3px;border-radius:3px}.ht td.z0{background:#e03131 !important;color:#fff !important;font-weight:700}.ht td.z0 .fno{color:#fff}.ht td.bl{background:#1c7ed6;color:#fff}.ht td.gap,.ht th.gap{border:0;background:transparent !important;min-width:14px;padding:0}
+.ht td.hh{background:#ffd43b;font-weight:700}.ht td.zz{background:#ffc9c9;color:#c92a2a;font-weight:700}.ht td.rb{outline:2px solid #e03131;outline-offset:-2px;font-weight:700;color:#e03131}.ht td.cd{background:#e7f5ff;color:#1864ab}.ht td.cd.rb{background:#ffe3e3}.ht td.sep{border-left:3px solid #495057}.ht td.cnt{font-weight:700;color:#1c7ed6}.ht td.mo{color:#2b8a3e;font-weight:700}.ht td.mx{background:#e03131;color:#fff;font-weight:700}.ht td.mu{color:#bbb}.ht td.dim{color:#ced4da}.ltab tr.lfail td{background:#fff5f5}.proc ol{margin:6px 0 6px 18px;padding:0}.proc li{margin:3px 0}.ht b.whit{background:#ffd43b;padding:0 3px;border-radius:3px}.ht td.z0{background:#e03131 !important;color:#fff !important;font-weight:700}.ht td.z0 .fno{color:#fff}.ht td.bl{background:#1c7ed6;color:#fff}.ht td.gap,.ht th.gap{border:0;background:transparent !important;min-width:14px;padding:0}
 .memo{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:60;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}
 .memo.on{transform:none}
 .memo-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#f8f9fa}
@@ -309,7 +309,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 </header>
 <div id="camBox" class="cam-box" style="display:none"><div class="cam-in"><video id="camVid" playsinline muted></video><div class="cam-frame"></div>
   <div class="cam-bar"><span id="camMsg">용지의 QR코드를 네모 안에 맞춰 주세요</span><span><button class="small" id="btnCamFlip">카메라 전환</button> <button class="small primary" id="btnCamDone">완료</button></span></div></div></div>
-<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
+<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnProc" class="small primary">🔁 내 절차 과거 회차로 돌려보기</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
 <aside class="hist" id="hist" aria-hidden="true"><div class="memo-h"><b id="histTitle">기록보기</b><span><button id="btnHistMore" class="small">30회 더 보기</button> <button id="btnHistClose" class="small">닫기</button></span></div><div class="hist-b" id="histBody"></div></aside>
 <aside class="memo" id="memo" aria-hidden="true">
   <div class="memo-h"><b>📒 참고 메모</b><button id="btnMemoClose" class="small">닫기</button></div>
@@ -454,6 +454,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
     <div class="row" style="margin-top:8px;gap:6px"><button class="small" id="btnRelaxAdd">+ 조건 추가</button><button class="small primary" id="btnRelaxSave">저장</button><button class="small" id="btnRelaxDef">기본값으로</button><button class="small" id="btnRelaxClose">닫기</button></div>
   </div>
   <div class="ctable-wrap"><table class="ctable"><thead><tr><th>사용</th><th>출현범위</th><th>후보수</th><th>개수</th><th>필터명</th><th>출처</th><th></th></tr></thead><tbody id="condBody"></tbody></table></div>
+  <div class="row" style="margin-top:8px"><label class="kv" title="체크하면 4단계 일반 조건(베이스·직접추가)을 모두 통과하지 않아도, 틀린 조건이 정한 개수 이하면 후보로 남깁니다. 묶음 조건·2단계 필터설정은 그대로 모두 통과해야 합니다"><input type="checkbox" id="softOn"> <b>점수 방식</b> — 일반 조건 중 <input type="number" id="softMiss" min="0" max="10" value="1" style="width:44px">개까지 틀려도 통과</label> <span class="muted" id="softInfo"></span></div>
   <div class="row" style="margin-top:12px"><button class="primary big" id="btnRun">조합 필터링 실행</button><span class="fsstate" id="fsState"></span><span class="muted" id="runNote"></span></div>
   <details class="diag" id="diagBox"><summary><b>조합 진단</b> — 특정 번호가 어떤 조건에서 걸러지는지 확인</summary>
     <div class="row" style="margin:8px 0"><input type="text" id="diagIn" placeholder="예: 1 5 18 23 27 28" style="width:220px"><button class="small" id="btnDiagWin">결과 회차 1등 번호 넣기</button><button class="small primary" id="btnDiag">진단</button><span class="muted" id="diagSum"></span></div>
@@ -1223,7 +1224,7 @@ onmessage = e => {
   const { conds, fs, cap: CAP } = e.data, Fn = conds.length; let six = e.data.six; const packsIn = e.data.packs || [];
   const mem = conds.map(c => { const a = new Uint8Array(47); c.nums.forEach(n => a[n] = 1); return a; });
   const after = mem.map(a => { const s = new Uint8Array(47); for (let n = 45; n >= 0; n--) s[n] = s[n+1] + a[n+1]; return s; });
-  const mn = conds.map(c => c.min), mx = conds.map(c => c.max);
+  const mn = conds.map(c => c.min), mx = conds.map(c => c.max); const MISS = e.data.miss | 0;
   // ---- big combination bundles: subset-index method (fast for 100만+ combos)
   const BIN = []; for (let n = 0; n <= 46; n++) { BIN[n] = new Float64Array(8); for (let k = 0; k <= 7; k++) BIN[n][k] = k === 0 ? 1 : (n === 0 ? 0 : BIN[n-1][k-1] + BIN[n-1][k]); }
   const tuples = (n, k) => { const out = []; const rec2 = (s, acc) => { if (acc.length === k) { out.push(acc.slice()); return; } for (let i = s; i < n; i++) { acc.push(i); rec2(i + 1, acc); acc.pop(); } }; rec2(0, []); return out; };
@@ -1277,6 +1278,7 @@ onmessage = e => {
   const df = new Uint8Array(45);
   function leaf(){
     const p = pick;
+    if (MISS) { let bad = 0; for (let f = 0; f < Fn; f++) if (cnt[f] < mn[f] || cnt[f] > mx[f]) { if (++bad > MISS) return false; } }
     if (fs.sum) { const s = p[0]+p[1]+p[2]+p[3]+p[4]+p[5]; if (!fs.sum[s]) return false; }
     if (fs.endsum) { const s = p[0]%10+p[1]%10+p[2]%10+p[3]%10+p[4]%10+p[5]%10; if (!fs.endsum[s]) return false; }
     if (DE) { ec.fill(0); let ok = false; for (let i = 0; i < 6; i++) { const d = p[i] % 10; if (++ec[d] === 2 && (DEA || DEM[d])) ok = true; } if (!ok) return false; }
@@ -1313,8 +1315,8 @@ onmessage = e => {
       for (let k = 0; k < PKN && ok; k++) { const P = PK[k]; if (!P.t || depth + 1 < P.t) continue; const arr = P.cnt[P.t], tl = P.pre[depth], top = BIN[n - 1][P.t];
         for (let u = 0; u < tl.length; u++) { const tp = tl[u]; let r = top; for (let v = 0; v < tp.length; v++) r += BIN[pick[tp[v]] - 1][v + 1]; if (arr[r]) { ok = false; break; } } }
       if (!ok) continue;
-      for (let f = 0; f < Fn; f++) { const c = cnt[f] + mem[f][n]; if (c > mx[f] || c + Math.min(rem, after[f][n]) < mn[f]) { ok = false; break; } }
-      if (!ok) continue;
+      if (!MISS) { for (let f = 0; f < Fn; f++) { const c = cnt[f] + mem[f][n]; if (c > mx[f] || c + Math.min(rem, after[f][n]) < mn[f]) { ok = false; break; } }
+      if (!ok) continue; }
       for (let f = 0; f < Fn; f++) cnt[f] += mem[f][n];
       pick[depth] = n;
       if (depth === 5) { if ((!FXN || FXL[FXN-1] <= n) && leaf()) push(); } else rec(n + 1, depth + 1);
@@ -1437,10 +1439,17 @@ $('btnAddAll').addEventListener('click', ()=>{
   toast(`결과 조합 ${n.toLocaleString()}개를 ${a}-${b} 조건 묶음으로 추가했습니다`);
 });
 
+/* ---------- 점수 방식 (1.0.39) ---------- */
+function renderSoft(){ ST.soft=ST.soft||{on:false,miss:1}; $('softOn').checked=!!ST.soft.on; $('softMiss').value=ST.soft.miss;
+  const n=ST.conds.filter(c=>c.on&&!isBundle(c)&&c.nums.length!==6).length; $('softInfo').textContent=ST.soft.on?`지금 일반 조건 ${n}개 중 ${n-ST.soft.miss}개 이상 통과하면 남김`:''; }
+$('softOn').addEventListener('change', e=>{ ST.soft=ST.soft||{miss:1}; ST.soft.on=e.target.checked; save(); renderSoft(); });
+$('softMiss').addEventListener('change', e=>{ ST.soft=ST.soft||{on:false}; ST.soft.miss=Math.max(0,Math.min(10,+e.target.value||0)); save(); renderSoft(); });
+function softAdjust(fails, soft){ if(!soft) return fails; const plain=fails.filter(f=>f.grp==='4단계 조건' && !/\(묶음/.test(f.name)); if(plain.length<=soft) return fails.filter(f=>!plain.includes(f)); return fails; }
+
 /* ---------- 작업 기록(로그) · 1등 제외 분석 (1.0.38) ---------- */
 // 실행할 때마다 조건 스냅샷을 IndexedDB에 저장(묶음 조건은 회차별로 한 번만), 내보내기한 조합도 저장 → 추첨 후 1등을 각 단계에 대입해 어디서 빠졌는지 찾음
 function logList(r){ ST.log=ST.log||{}; return (ST.log[r]=ST.log[r]||[]); }
-function logRun(snap, total, names){ try{
+function logRun(snap, total, names){ if(REPLAY) return; try{
   const r=snap.round, L=logList(r), id=Date.now(); ST.logB=ST.logB||{};
   const lite={...snap, act:snap.act.map(x=>{ if(!x.flat) return x; const k=`logb:${r}:${x.id}:${x.flat.length}`; if(!ST.logB[k]){ ST.logB[k]=1; IDB.put(k, x.flat); } return {...x, flat:null, fref:k}; })};
   IDB.put(`log:${r}:${id}`, lite);
@@ -1455,7 +1464,6 @@ function logPrune(){ const rs=Object.keys(ST.log||{}).map(Number).sort((a,b)=>b-
   Object.keys(ST.logB||{}).forEach(k=>{ const r=+k.split(':')[1]; if(old.includes(r)){ delete ST.logB[k]; IDB.del(k); } }); }
 async function logSnap(r,e){ const s=await IDB.get(`log:${r}:${e.t}`); if(!s) return null;
   for(const x of s.act){ if(x.fref){ x.flat=await IDB.get(x.fref); if(!x.flat) x.lost=true; } } return s; }
-function rankOf(c,W,b){ const m=c.filter(x=>W.includes(x)).length; return m===6?1:m===5&&c.includes(b)?2:m===5?3:m===4?4:m===3?5:0; }
 function bestRank(flat,W,b){ const S=new Set(W); let best=0; const cnt=[0,0,0,0,0,0]; for(let i=0;i<flat.length;i+=6){ let m=0,hb=false; for(let j=0;j<6;j++){ if(S.has(flat[i+j])) m++; if(flat[i+j]===b) hb=true; } const rk=m===6?1:m===5&&hb?2:m===5?3:m===4?4:m===3?5:0; if(rk){ cnt[rk]++; if(!best||rk<best) best=rk; } } return {best,cnt}; }
 function condKey(x){ return x.name; }
 function diffRuns(a,b){ if(!a) return '첫 실행'; const out=[]; const A=new Map(a.conds.map(x=>[condKey(x),x])), B=new Map(b.conds.map(x=>[condKey(x),x]));
@@ -1467,7 +1475,7 @@ async function analyzeRound(r){ const L=(ST.log||{})[r]||[], w=DR[r]; const W=w?
   let prev=null;
   for(const e of L){ const row={e};
     if(e.k==='run'){ row.diff=diffRuns(prev,e); prev=e;
-      if(W){ const s=await logSnap(r,e); if(!s) row.miss='기록 데이터 없음'; else { const fails=diagCombo(W,s).filter(x=>!x.pass); row.fails=fails; row.lost=s.act.some(x=>x.lost); } } }
+      if(W){ const s=await logSnap(r,e); if(!s) row.miss='기록 데이터 없음'; else { const fails=softAdjust(diagCombo(W,s).filter(x=>!x.pass), s.soft); row.fails=fails; row.lost=s.act.some(x=>x.lost); } } }
     else if(e.k==='export' && W && e.stored){ const f=await IDB.get(`loge:${r}:${e.t}`); if(f) row.rank=bestRank(f,W,b); }
     rows.push(row); }
   let ticket=null; if(W){ const tk=tkGames((ST.ticketText||{})[r]||''); if(tk.length){ const f=new Uint8Array(tk.length*6); tk.forEach((g,i)=>f.set(g,i*6)); ticket={n:tk.length, ...bestRank(f,W,b)}; } }
@@ -1503,6 +1511,68 @@ async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석
     <b>마지막 실행에서 1등을 뺀 조건 (많은 순)</b><table class="ht" style="margin:4px 0 12px"><tr><th>조건</th><th>1등 뺀 회차 수</th><th>회차</th></tr>${ks.map(([k,v])=>`<tr><td>${k}</td><td class="cnt">${v.n}</td><td style="text-align:left">${v.rs.join(', ')}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">없음</td></tr>'}</table>
     <b>회차별</b><table class="ht"><tr><th>회차</th><th>실행</th><th>1등 제외 시점</th><th>마지막 실행에서 1등 뺀 조건</th><th>마지막 내보내기</th><th>구매 용지</th></tr>${rowsH.join('')}</table>`; }
 
+/* ---------- 절차 저장 · 과거 회차로 돌려보기 (1.0.39) ---------- */
+const PROC_DEF=[{t:'run'},{t:'res',a:0,b:5},{t:'relax'},{t:'run'},{t:'inv',a:0,b:4},{t:'run'}];
+const PROC_T={run:'실행', res:'결과 조합 재조건화', inv:'반대 후보군 재조건화', relax:'조건완화', soft:'점수 방식 켜기'};
+let PROC_STOP=false, REPLAY=false;
+function procSteps(){ ST.proc=ST.proc&&ST.proc.length?ST.proc:JSON.parse(JSON.stringify(PROC_DEF)); return ST.proc; }
+function procHtml(){ const P=procSteps(); return `<div class="proc"><b>🔁 내 절차</b> <span class="muted">— 지금 설정(출현범위·필터설정·직접추가 조건·조건완화 설정)을 그대로 쓰고, 회차마다 베이스 조건을 새로 가져와 아래 순서대로 진행합니다</span>
+  <ol id="procList">${P.map((x,i)=>`<li><select data-pi="${i}" data-pk="t">${Object.entries(PROC_T).map(([k,v])=>`<option value="${k}"${x.t===k?' selected':''}>${v}</option>`).join('')}</select>
+    ${x.t==='res'||x.t==='inv'?` 출현범위 <input type="number" data-pi="${i}" data-pk="a" value="${x.a??0}" min="0" max="6" style="width:42px">-<input type="number" data-pi="${i}" data-pk="b" value="${x.b??5}" min="0" max="6" style="width:42px">`:''}
+    ${x.t==='soft'?` <input type="number" data-pi="${i}" data-pk="a" value="${x.a??1}" min="0" max="10" style="width:42px">개까지 틀려도 통과`:''}
+    <button class="small" data-pdel="${i}">삭제</button></li>`).join('')}</ol>
+  <button class="small" id="btnProcAdd">+ 단계 추가</button> <button class="small" id="btnProcDef">기본 절차로</button>
+  · 최근 <input type="number" id="procN" value="${ST.procN||20}" min="3" max="200" style="width:56px">회차 <button class="small primary" id="btnProcGo">돌려보기 시작</button> <button class="small" id="btnProcStop">중지</button>
+  <div class="muted" style="font-size:11.5px;margin-top:4px">한 회차에 실행 단계 수 × 2~9초 걸립니다 (20회차·실행 3번이면 약 3~8분). 돌리는 동안 화면을 그대로 두세요. 끝나면 지금 설정으로 되돌립니다.</div>
+  <div id="procOut" style="margin-top:8px"></div></div>`; }
+function openProc(){ $('logp').classList.add('on'); $('logBody').innerHTML=procHtml(); }
+document.getElementById('btnProc').addEventListener('click', openProc);
+document.getElementById('logBody').addEventListener('change', e=>{ const i=e.target.dataset.pi; if(i===undefined) return; const P=procSteps(), k=e.target.dataset.pk;
+  if(k==='t'){ P[+i]={t:e.target.value, a:e.target.value==='inv'?0:e.target.value==='soft'?1:0, b:e.target.value==='inv'?4:5}; save(); $('logBody').innerHTML=procHtml(); } else { P[+i][k]=Math.max(0,+e.target.value||0); save(); } });
+document.getElementById('logBody').addEventListener('click', e=>{ const t=e.target;
+  if(t.dataset.pdel!==undefined){ procSteps().splice(+t.dataset.pdel,1); save(); $('logBody').innerHTML=procHtml(); }
+  else if(t.id==='btnProcAdd'){ procSteps().push({t:'run'}); save(); $('logBody').innerHTML=procHtml(); }
+  else if(t.id==='btnProcDef'){ ST.proc=JSON.parse(JSON.stringify(PROC_DEF)); save(); $('logBody').innerHTML=procHtml(); }
+  else if(t.id==='btnProcStop'){ PROC_STOP=true; }
+  else if(t.id==='btnProcGo'){ ST.procN=Math.max(3,Math.min(200,+$('procN').value||20)); save(); procReplay(ST.procN); } });
+function waitRun(){ const t0=Date.now(); return new Promise((res,rej)=>{ const t=setInterval(()=>{ if(RES && $('resCount').textContent.indexOf('계산')<0){ clearInterval(t); res(RES); } else if(!RES && $('resCount').textContent.indexOf('계산')<0 && Date.now()-t0>3000){ clearInterval(t); rej(new Error('실행이 시작되지 않았습니다: '+$('condErr').textContent)); } else if(Date.now()-t0>600000){ clearInterval(t); rej(new Error('실행 시간 초과')); } }, 150); }); }
+function nearMiss(f){ const m=String(f.val).match(/^(\d+)/), r=String(f.rng).match(/^(\d+)-(\d+)$/); if(!m||!r) return null; const v=+m[1], a=+r[1], b=+r[2]; return v<a?a-v:v>b?v-b:0; }
+async function procReplay(N){
+  const P=procSteps(); if(!P.some(x=>x.t==='run')) return toast('절차에 "실행" 단계가 하나 이상 있어야 합니다');
+  const keep=structuredClone({...ST, conds:ST.conds.map(c=>({...c}))}), keepR=R, keepRES=RES; const out=$('procOut');
+  const rounds=[]; for(let r=latest();r>=2&&rounds.length<N;r--) if(DR[r]) rounds.push(r); rounds.reverse();
+  const runIdx=[]; P.forEach((x,i)=>{ if(x.t==='run') runIdx.push(i); });
+  const S=runIdx.map(()=>({n:0,alive:0,aliveGiven:0,prevAlive:0,revive:0,sum:0,kill:{},near:{}})); PROC_STOP=false; REPLAY=true; const t0=performance.now();
+  try{
+    for(let ri=0; ri<rounds.length && !PROC_STOP; ri++){ const r=rounds[ri]; const W=DR[r].slice(0,6);
+      Object.keys(ST).forEach(k=>delete ST[k]); Object.assign(ST, structuredClone(keep));
+      ST.conds=ST.conds.filter(c=>c.src!=='base'); R=-1; setRound(r); $('btnUseBase').click();
+      let alivePrev=true, k=0;
+      for(const st of P){ if(PROC_STOP) break;
+        if(st.t==='run'){ $('btnRun').click(); await new Promise(x=>setTimeout(x,50)); await waitRun(); const R0=RES; const alive=!!(R0.ranks&&R0.ranks[0]>0);
+          const s=S[k]; s.n++; s.sum+=R0.total; if(alive) s.alive++; if(alivePrev){ s.prevAlive++; if(alive) s.aliveGiven++; } else if(alive) s.revive++;
+          if(alivePrev && !alive){ const fails=softAdjust(diagCombo(W,R0.snap).filter(x=>!x.pass), R0.snap.soft); fails.forEach(f=>{ const nm=f.name.replace(/ \(묶음.*\)$/,''); s.kill[nm]=(s.kill[nm]||0)+1; if(nearMiss(f)===1) s.near[nm]=(s.near[nm]||0)+1; }); }
+          alivePrev=alive; k++; }
+        else if(st.t==='res'||st.t==='inv'){ if(!RES||!RES.total) continue; VIEW=st.t==='inv'?'inv':'res'; INV=null; $('addMin').value=st.a??0; $('addMax').value=st.b??5; $('btnAddAll').click(); VIEW='res'; INV=null; }
+        else if(st.t==='relax'){ $('btnRelax').click(); }
+        else if(st.t==='soft'){ ST.soft={on:true, miss:+st.a||1}; }
+      }
+      const el=(performance.now()-t0)/1000, left=el/(ri+1)*(rounds.length-ri-1);
+      out.innerHTML=`<div class="muted">진행 ${ri+1}/${rounds.length}회차 (${r}회) · 약 ${Math.ceil(left/60)}분 남음</div>`+procTable(S,ri+1,P,runIdx);
+    }
+  } catch(err){ toast('돌려보기 중 오류: '+err.message); } finally {
+    REPLAY=false; Object.keys(ST).forEach(k=>delete ST[k]); Object.assign(ST, keep); R=-1; setRound(keepR); RES=keepRES; VIEW='res'; INV=null; renderVList(); renderRank(); renderConds(); renderSoft(); save(); if(RES) saveLastRes();
+  }
+  out.innerHTML=`<div><b>${rounds[0]}~${rounds[rounds.length-1]}회 (${S[0].n}회차)</b> 돌려보기 완료${PROC_STOP?' (중간에 중지)':''} · 지금 설정으로 되돌렸습니다</div>`+procTable(S,S[0].n,P,runIdx);
+}
+function procTable(S,n,P,runIdx){ if(!n) return ''; const pct=(a,b)=>b?(a/b*100).toFixed(0)+'%':'-';
+  let prevAvg=8145060; const rows=S.map((s,i)=>{ const avg=s.sum/Math.max(1,s.n), keepF=avg/prevAvg, surv=s.prevAlive?s.aliveGiven/s.prevAlive:0, eff=keepF?surv/keepF:0; prevAvg=avg;
+    const desc=P.slice(i?runIdx[i-1]+1:0, runIdx[i]).map(x=>PROC_T[x.t]+(x.t==='res'||x.t==='inv'?` ${x.a}-${x.b}`:x.t==='soft'?` ${x.a}개`:'')).join(' → ')||'베이스 조건';
+    const ks=Object.entries(s.kill).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`${k} ${v}번${s.near[k]?` <span class="muted">(1칸 차이 ${s.near[k]})</span>`:''}`).join('<br>');
+    return `<tr><td>${i+1}</td><td style="text-align:left">${desc} → 실행</td><td>${Math.round(avg).toLocaleString()}</td><td>${(keepF*100).toFixed(0)}%</td><td class="${s.aliveGiven<s.prevAlive*keepF?'z0':''}">${s.aliveGiven}/${s.prevAlive} (${pct(s.aliveGiven,s.prevAlive)})${s.revive?`<div class="fok" style="font-size:11px">+ 다시 살아남 ${s.revive}</div>`:''}</td><td class="${eff>=1?'cnt':'z0'}">${eff.toFixed(2)}</td><td>${s.alive}/${s.n} (${pct(s.alive,s.n)})</td><td style="text-align:left;font-size:11.5px">${ks||'-'}</td></tr>`; }).join('');
+  return `<table class="ht" style="margin-top:6px"><tr><th>#</th><th>단계</th><th>평균 남은 개수</th><th>직전 대비 남은 비율</th><th>1등 생존<br>(직전에 살아있던 것 중)</th><th>효율<br>(생존율÷남은비율)</th><th>1등 생존<br>(전체)</th><th>이 단계에서 1등을 뺀 조건</th></tr>${rows}</table>
+  <div class="muted" style="font-size:11.5px;margin-top:4px">효율 1 이상(파란 숫자) = 후보를 줄인 비율보다 1등을 더 잘 지킨 단계 · 1 미만(빨간 칸) = 무작위로 줄인 것보다 1등을 더 많이 잃은 단계 · "1칸 차이" = 출현범위를 1만 넓혔으면 1등이 살았던 횟수</div>`; }
+
 // 후보군에 1번 이상 나온 숫자 전체 모음 → 직접추가 조건
 function viewNumCounts(){ const c=new Array(46).fill(0); const d=RES.data; for(let i=0;i<d.length;i++) c[d[i]]++;
   if(VIEW!=='inv') return c; const per=1086008; return c.map((v,x)=>x?per-v:0); } // 숫자 하나가 들어간 전체 조합 = C(44,5)
@@ -1526,7 +1596,8 @@ $('btnRun').addEventListener('click', ()=>{
   const six=[], packs=[], setPacks=[]; act.forEach(c=>{ if(c.combos){ packs.push({min:c.min,max:c.max,flat:c.combos}); return; } if(c.sets){ setPacks.push({min:c.min,max:c.max,sets:c.sets}); return; } const b=bundleItems(c); if(b){ b.forEach(x=>six.push({min:x.min,max:x.max,nums:x.nums})); } else if(c.nums.length===6) six.push({min:c.min,max:c.max,nums:c.nums}); });
   const {cfg, errs, names}=buildFS();
   if(errs.length){ $('condErr').textContent='필터설정 입력 오류\n'+errs.join('\n'); return; }
-  const snap={round:runRound, cfg, fsv:JSON.parse(JSON.stringify(ST.fs)), act:act.map(c=>({id:c.id, fid:c.fid, name:c.name, desc:c.desc, src:c.src, min:c.min, max:c.max, nums:c.nums.slice(), bundle:isBundle(c), indiv:!!c.items, flat:c.combos||null, items:(isBundle(c)&&!c.combos)?bundleItems(c).map(x=>({...x})):null}))};
+  const MISS=(ST.soft&&ST.soft.on)?Math.max(0,+ST.soft.miss||0):0;
+  const snap={round:runRound, soft:MISS, cfg, fsv:JSON.parse(JSON.stringify(ST.fs)), act:act.map(c=>({id:c.id, fid:c.fid, name:c.name, desc:c.desc, src:c.src, min:c.min, max:c.max, nums:c.nums.slice(), bundle:isBundle(c), indiv:!!c.items, flat:c.combos||null, items:(isBundle(c)&&!c.combos)?bundleItems(c).map(x=>({...x})):null}))};
   $('condErr').textContent=bw.join('\n');
   if(worker) worker.terminate();
   worker = new Worker(URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'})));
@@ -1538,12 +1609,12 @@ $('btnRun').addEventListener('click', ()=>{
     if(m.prog!==undefined){ $('prog').style.width=Math.min(100,m.prog*100)+'%'; return; }
     $('prog').style.width='100%'; RES={total:m.total, data:m.data, round:runRound, snap, watchIdx:m.watchIdx, ranks:m.ranks}; $('runNote').textContent='';
     $('resCount').textContent=m.total.toLocaleString()+'개'; $('resCost').textContent=`모두 구매 시 ${wonText(m.total*1000)} (1게임 1,000원)`;
-    $('resInfo').textContent=`전체 8,145,060개 중 ${(m.total/8145060*100).toFixed(3)}% 남음 · 조건 ${(conds.length+six.length+packN).toLocaleString()}개 + 필터설정 ${names.length}개 · ${((performance.now()-t0)/1000).toFixed(1)}초`+(m.total>m.data.length/6?` · 앞 ${(m.data.length/6).toLocaleString()}개만 보관`:'');
+    $('resInfo').textContent=`전체 8,145,060개 중 ${(m.total/8145060*100).toFixed(3)}% 남음 · 조건 ${(conds.length+six.length+packN).toLocaleString()}개 + 필터설정 ${names.length}개${MISS?` · 점수 방식(조건 ${MISS}개까지 틀려도 통과)`:''} · ${((performance.now()-t0)/1000).toFixed(1)}초`+(m.total>m.data.length/6?` · 앞 ${(m.data.length/6).toLocaleString()}개만 보관`:'');
     renderVList(); renderRank(); renderGrpInfo(); renderRoundInfo(); autoDiag();
     saveLastRes(); logRun(snap, m.total, names);
   };
   const sc=slipCfg(runRound); cfg.ex=sc.ex; cfg.fx=sc.fx;
-  worker.postMessage({conds, six, packs, setPacks, fs:cfg, cap:8145060, win: DR[runRound] ? DR[runRound].slice(0,7) : null});
+  worker.postMessage({conds, six, packs, setPacks, fs:cfg, cap:8145060, miss:MISS, win: DR[runRound] ? DR[runRound].slice(0,7) : null});
 });
 $('btnCopyRes').addEventListener('click', ()=>{ if(!RES||!RES.total) return toast('먼저 필터링을 실행하세요');
   const n=Math.min(RES.data.length/6, 300000); const a=[]; for(let i=0;i<n;i++) a.push(comboArr(i).join(',')); copy(a.join('\n')); if(n<RES.total) toast(`앞 ${n.toLocaleString()}개만 복사합니다`); });
@@ -2128,7 +2199,7 @@ $('fileRestore').addEventListener('change', e=>{ const f=e.target.files[0]; if(!
     catch(err){ toast('불러오기 실패: '+err.message); } }; r.readAsText(f,'utf-8'); e.target.value=''; });
 
 /* ---------- 로또특징 알림 ---------- */
-const FEATS=["전회차 21번 다음 3끝 번호 85%이상 필출", "0,9끝 나오면 다음회차 28이 나올 가능성 90%이상 9끝이 확률이 더 좋음", "60회기 3구 끝수가 다다음회차에 나옴", "42가 6구로 나오면 다음회차 1끝수 나옴(약함)", "6구에 41번이 나오면 이월수가 반드시 있음", "쌍둥이수 22,33 다음회차 7끝 번호 80% 이상 필출", "12번 뒤 다음회차는 5끝 또는 1끝 출, 2회 이상 멸 없음", "35,187,218,349 회기는 2회기 이상 죽지 않음", "5회기 4,5,6구는 6회이상 미출후 필출", "18,20, 23, 56, 82, 94, 120, 152, 153, 164, 198, 264, 344회 3회이상 미출 없음", "91,107,173회기 4회이상 미출 없음", "3연번 후 이월수 또는 이웃수 나옴(3연번내)", "4연번 후 연번내 2개수", "1,2,3구 단수 후 나오는 10이상 1구 다음회수는 1,2,3구중에 나옴", "xx년 2월 8일 이월 필수는 1159회에서 나옴", "42번 2연속후 1,5끝수 필출", "전회차에 12번이 N구로 나오면 그 전회차(전전회차) N+1구 번호의 끝수가 추첨회차에 나옴 (예: 12가 3구 → 전전회차 4구 끝수)"];
+const FEATS=["전회차 21번 다음 3끝 번호 85%이상 필출", "0,9끝 나오면 다음회차 28이 나올 가능성 90%이상 9끝이 확률이 더 좋음", "60회기 3구 끝수가 다다음회차에 나옴", "42가 6구로 나오면 다음회차 1끝수 나옴(약함)", "6구에 41번이 나오면 이월수가 반드시 있음", "쌍둥이수 22,33 다음회차 7끝 번호 80% 이상 필출", "12번 뒤 다음회차는 5끝 또는 1끝 출, 2회 이상 멸 없음", "35,187,218,349 회기는 2회기 이상 죽지 않음", "5회기 4,5,6구는 6회이상 미출후 필출", "18,20, 56, 82, 94, 120, 152, 153, 164, 198, 264, 344회 3회이상 미출 없음", "91,107,173회기 4회이상 미출 없음", "3연번 후 이월수 또는 이웃수 나옴(3연번내)", "4연번 후 연번내 2개수", "1,2,3구 단수 후 나오는 10이상 1구 다음회수는 1,2,3구중에 나옴", "xx년 2월 8일 이월 필수는 1159회에서 나옴", "42번 2연속후 1,5끝수 필출", "전회차에 12번이 N구로 나오면 그 전회차(전전회차) N+1구 번호의 끝수가 추첨회차에 나옴 (예: 12가 3구 → 전전회차 4구 끝수)", "1구가 20번대로 나온 회차를 중심으로, 그 전 회차의 출현번호가 다음 회차에 1개 이상 출현"];
 ST.featOn = ST.featOn || {};
 ST.myFeats = ST.myFeats || [];
 const NF=()=>FEATS.length+ST.myFeats.length;
@@ -2152,7 +2223,7 @@ function featEval(i,R){ if(i>=FEATS.length) return myEval(ST.myFeats[i-FEATS.len
   case 7: { const ks=[35,187,218,349].filter(k=>missRun(R,k)===2); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
   case 8: { let st=0; for(let t=R-1;t>R-60;t--){ const a=WD(t), b=WD(t-5); if(!a||!b) break; if(ovl(a,b.slice(3)).length) break; st++; }
     if(st>=6){ const b=WD(R-5).slice(3); return {txt:`5회기 4·5·6구(${b.join(',')}) ${st}회 연속 미출 → 필출`, hit:H(w=>ovl(w,b).length>0)}; } break; }
-  case 9: { const ks=[18,20,23,56,82,94,120,152,153,164,198,264,344].filter(k=>missRun(R,k)===3); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
+  case 9: { const ks=[18,20,56,82,94,120,152,153,164,198,264,344].filter(k=>missRun(R,k)===3); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
   case 10: { const ks=[91,107,173].filter(k=>missRun(R,k)===4); if(ks.length) return {txt:ks.map(k=>`${k}회기(${(WD(R-k)||[]).join(',')}) ${missRun(R,k)}번 연속 0개`).join(' / ')+' → 이번에 1개 이상', hit:H(w=>ks.every(k=>ovl(w,WD(R-k)||[]).length>0))}; break; }
   case 11: { const a=runOf(P,3); if(a!==null){ const z=[a-1,a,a+1,a+2,a+3].filter(x=>x>=1&&x<=45); return {txt:`전회차 3연번(${a}~${a+2}) → ${z.join(',')} 중`, hit:H(w=>ovl(w,z).length>0)}; } break; }
   case 12: { const a=runOf(P,4); if(a!==null){ const z=[a,a+1,a+2,a+3]; return {txt:`전회차 4연번(${a}~${a+3}) → 그 안 숫자 2개`, hit:H(w=>ovl(w,z).length>=2)}; } break; }
@@ -2161,6 +2232,7 @@ function featEval(i,R){ if(i>=FEATS.length) return myEval(ST.myFeats[i-FEATS.len
       if(U===R-1) return {txt:`${S}회 1·2·3구 단수 → ${U}회 1구 ${P[0]}가 1~3구에`, hit:H(w=>w.slice(0,3).includes(P[0]))}; } break; }
   case 14: { const d=drawDate(R-1); if(d.getUTCMonth()===1 && d.getUTCDate()>=8 && d.getUTCDate()<=14) return {txt:`전회차가 2월 둘째 주(${d.getUTCMonth()+1}.${d.getUTCDate()}) → 이월수 필수`, hit:H(w=>ovl(w,P).length>0)}; break; }
   case 15: { const P2=WD(R-2); if(P.includes(42)&&P2&&P2.includes(42)) return {txt:'42 2연속 → 1끝·5끝', hit:H(w=>hasEnd(w,[1,5]))}; break; }
+  case 17: { const P2=WD(R-2); if(P[0]>=20&&P[0]<=29&&P2) return {txt:`전회차 1구 ${P[0]}(20번대) → 전전회차(${R-2}회) ${P2.join(',')} 중 1개 이상`, hit:H(w=>ovl(w,P2).length>0)}; break; }
   case 16: { const k=P.indexOf(12), P2=WD(R-2); if(k>=0&&k<5&&P2){ const x=P2[k+1], e=x%10; return {txt:`전회차 12가 ${k+1}구 → 전전회차(${R-2}회) ${k+2}구 ${x} → ${e}끝`, hit:H(w=>hasEnd(w,[e]))}; } break; }
   }
   return null; }
@@ -2192,7 +2264,7 @@ function featStatHtml(st){ if(!st) return '';
   const det=`최장 연속 틀림 ${st.maxMiss}번 · 최장 연속 맞음 ${st.maxHit}번 · 직전 ${st.last}회<br>직전 맞음 → 다음 맞음 ${st.aH}/${st.aHn}(${pc(st.aH,st.aHn)}) · 직전 틀림 → 다음 맞음 ${st.aM}/${st.aMn}(${pc(st.aM,st.aMn)})`+(st.minHit?`<br>맞은 묶음: 최소 ${st.minHit}번 · 평균 ${st.avgHit.toFixed(1)}번 · 최장 ${st.maxHit}번 연속`:'');
   return `<div class="chips">${chips}</div><details class="fdet"><summary>자세히</summary>${det}</details>`; }
 // 회기 특징(8·10·11): 회기마다 따로 — 직전까지 연속 0개(죽은) 횟수와 과거 최장
-const HOEGI_F={7:{ks:[35,187,218,349],lim:2}, 9:{ks:[18,20,23,56,82,94,120,152,153,164,198,264,344],lim:3}, 10:{ks:[91,107,173],lim:4}};
+const HOEGI_F={7:{ks:[35,187,218,349],lim:2}, 9:{ks:[18,20,56,82,94,120,152,153,164,198,264,344],lim:3}, 10:{ks:[91,107,173],lim:4}};
 function hoegiRows(i,R){ const {ks,lim}=HOEGI_F[i]; return ks.map(k=>{ let run=0,maxRun=0,n=0,h=0;
     // 과거: 직전까지 딱 lim번 연속 0개였던 회차에 실제로 1개 이상 나왔는지
     for(let t=k+2;t<R;t++){ const m=missK(t,k); if(m===null) continue; if(run===lim){ n++; if(!m) h++; } if(m){ run++; maxRun=Math.max(maxRun,run); } else run=0; }
@@ -2284,6 +2356,7 @@ renderRoundInfo();
 renderRs();
 btInit();
 renderSlip();
+renderSoft();
 if(window.STANDALONE) standaloneInit();
 IDB.get('lastRes').then(v=>{ if(v && v.data && !RES){ try{ showRes(v); }catch(e){} } });
 </script>
