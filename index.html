@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.45";window.APP_BUILT="2026.12.20 12:10";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.46";window.APP_BUILT="2026.12.20 12:29";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -284,7 +284,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hist{position:fixed;top:0;right:0;height:100%;width:min(1180px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:61;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}.hist.on{transform:none}
 .hist-b{overflow:auto;padding:8px 14px 40px;-webkit-overflow-scrolling:touch}
 aside.hist{max-height:none;overflow:hidden;border:0;border-radius:0;margin-top:0}aside.hist>.hist-b{flex:1 1 auto;min-height:0}
-.proc .ht{width:100%}.proc .ht th{white-space:normal;word-break:keep-all}.proc .ht td{white-space:nowrap}.proc .ht td[style*="text-align:left"]{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;min-width:220px}
+.proc .ht{width:100%}.pchip{display:inline-block;background:#fff0f0;border:1px solid #ffa8a8;color:#c92a2a;border-radius:5px;padding:1px 7px;margin:2px 4px 2px 0;font-size:12px;line-height:1.5}.pchip small{color:#e8590c;font-size:11px}.pchip .pnear{background:#c92a2a;color:#fff;border-radius:3px;padding:0 4px;margin-left:2px;font-size:11px}.pdet{margin-top:2px}.pdet summary{cursor:pointer;color:#868e96;font-size:11.5px}.pdet[open]{background:#f8f9fa;padding:4px 6px;border-radius:5px;font-size:11.5px}.proc .ht th{white-space:normal;word-break:keep-all}.proc .ht td{white-space:nowrap}.proc .ht td[style*="text-align:left"]{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;min-width:220px}
 .ht{border-collapse:collapse;font-size:12.5px}.ht th,.ht td{border:1px solid #dee2e6;padding:3px 5px;text-align:center;white-space:nowrap;min-width:20px}.ht th{background:#343a40;color:#fff;font-weight:600;position:sticky;top:0;z-index:1}.ht td.r{font-weight:700;background:#f8f9fa}.ht tr.nd td{background:#fff9db}.ht tr.nd td.r{background:#ffe066}
 .ht td.hh{background:#ffd43b;font-weight:700}.ht td.zz{background:#ffc9c9;color:#c92a2a;font-weight:700}.ht td.rb{outline:2px solid #e03131;outline-offset:-2px;font-weight:700;color:#e03131}.ht td.cd{background:#e7f5ff;color:#1864ab}.ht td.cd.rb{background:#ffe3e3}.ht td.sep{border-left:3px solid #495057}.ht td.cnt{font-weight:700;color:#1c7ed6}.ht td.mo{color:#2b8a3e;font-weight:700}.ht td.mx{background:#e03131;color:#fff;font-weight:700}.ht td.mu{color:#bbb}.ht td.dim{color:#ced4da}.ltab tr.lfail td{background:#fff5f5}.proc ol{margin:6px 0 6px 18px;padding:0}.proc li{margin:3px 0}.ht b.whit{background:#ffd43b;padding:0 3px;border-radius:3px}.ht td.z0{background:#e03131 !important;color:#fff !important;font-weight:700}.ht td.z0 .fno{color:#fff}.ht td.bl{background:#1c7ed6;color:#fff}.ht td.gap,.ht th.gap{border:0;background:transparent !important;min-width:14px;padding:0}
 .memo{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);z-index:60;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}
@@ -1578,7 +1578,7 @@ async function procReplay(N){
     for(let ri=0; ri<rounds.length && !PROC_STOP; ri++){ const r=rounds[ri]; const W=DR[r].slice(0,6);
       Object.keys(ST).forEach(k=>delete ST[k]); Object.assign(ST, structuredClone(keep));
       ST.conds=[]; ST.soft={on:false, miss:1}; ST.fsAll=false; ST.enabled={}; F.forEach(f=>ST.enabled[f.id]=false); R=-1; setRound(r);
-      let alivePrev=true, k=0; const row={r, W:DR[r].slice(0,7), st:[], notes:[]};
+      let alivePrev=true, k=0; const row={r, W:DR[r].slice(0,7), st:[], notes:[], runs:[]};
       for(const st of P){ if(PROC_STOP) break;
         if(st.t==='run'){ $('btnRun').click(); await new Promise(x=>setTimeout(x,50)); await waitRun(); const R0=RES; const alive=!!(R0.ranks&&R0.ranks[0]>0);
           const s=S[k]; s.n++; s.sum+=R0.total; if(alive) s.alive++; if(alivePrev){ s.prevAlive++; if(alive) s.aliveGiven++; } else if(alive) s.revive++;
@@ -1586,8 +1586,10 @@ async function procReplay(N){
           const between=P.slice(k?runIdx[k-1]+1:0, runIdx[k]).map(procDesc).join(' → ');
           if(!alive){ const first=alivePrev; const fails=softAdjust(diagCombo(W,R0.snap).filter(x=>!x.pass), R0.snap.soft);
             const txt=fails.map(f=>{ const nm=f.name.replace(/ \(묶음.*\)$/,''), nr=nearMiss(f)===1; if(first){ s.kill[nm]=(s.kill[nm]||0)+1; if(nr) s.near[nm]=(s.near[nm]||0)+1; } return `${escH(nm)} ${escH(String(f.val))}${f.rng?` (범위 ${escH(String(f.rng))})`:''}${nr?' <b class="z0" style="padding:0 3px">1칸 부족</b>':''}`; }).join(', ');
+            row.runs.push({k, alive:false, between, fails:fails.map(f=>({nm:f.name.replace(/ \(묶음.*\)$/,''), val:String(f.val), rng:f.rng?String(f.rng):'', nr:nearMiss(f)===1}))});
             row.notes.push(`<b>${k+1}번째 실행 <span class="z0" style="padding:0 3px">빠짐</span></b>${k?` <span class="muted">(${escH(between)} 후)</span>`:''}: ${txt||'-'}`); }
-          else if(!alivePrev) row.notes.push(`<b>${k+1}번째 실행 <span class="cnt">포함</span></b>: ${escH(between)}(으)로 다시 살아남`);
+          if(alive) row.runs.push({k, alive:true, revive:!alivePrev, between});
+          if(alive && !alivePrev) row.notes.push(`<b>${k+1}번째 실행 <span class="cnt">포함</span></b>: ${escH(between)}(으)로 다시 살아남`);
           else if(k) row.notes.push(`<b>${k+1}번째 실행 <span class="cnt">포함</span></b>: ${escH(between)} 후에도 그대로 남음`);
           alivePrev=alive; k++; }
         else if(st.t==='res'||st.t==='inv'){ if(!RES||!RES.total) continue; VIEW=st.t==='inv'?'inv':'res'; INV=null; $('addMin').value=st.a??0; $('addMax').value=st.b??5; $('btnAddAll').click(); VIEW='res'; INV=null; }
@@ -1605,9 +1607,22 @@ async function procReplay(N){
   }
   out.innerHTML=`<div><b>${rounds[0]}~${rounds[rounds.length-1]}회 (${S[0].n}회차)</b> 돌려보기 완료${PROC_STOP?' (중간에 중지)':''} · 지금 설정으로 되돌렸습니다</div>`+procRows(ROWS,runIdx.length)+procTable(S,S[0].n,P,runIdx);
 }
+function pchip(f){ const m=f.val.match(/^(\d+개)\s*\(([^)]*)\)/), v=m?m[1]:f.val, nums=m&&m[2]!=='-'?m[2]:'';
+  const rng=f.rng.length>14?'허용 숫자 아님':'범위 '+f.rng;
+  return `<span class="pchip${f.nr?' near':''}">${escH(f.nm)} <b>${escH(v)}</b>${nums?` <small>(${escH(nums)})</small>`:''} · ${escH(rng)}${f.nr?' <b class="pnear">1칸 부족</b>':''}</span>`; }
+function procCause(x){ const runs=x.runs||[]; if(!runs.length) return '-'; const seen=new Set(); let out='';
+  const first=runs.find(t=>!t.alive);
+  if(!first) out='<span class="cnt">끝까지 포함</span>';
+  runs.forEach(t=>{
+    if(!t.alive){ const nw=t.fails.filter(f=>!seen.has(f.nm)); t.fails.forEach(f=>seen.add(f.nm));
+      if(t===first) out+=`${t.k?`<span class="muted">${t.k+1}번째 실행에서</span> `:''}${t.fails.map(pchip).join('')||'-'}`;
+      else if(nw.length) out+=`<div><span class="muted">${t.k+1}번째에 추가로:</span> ${nw.map(pchip).join('')}</div>`; }
+    else if(t.revive) out+=`<div class="cnt">→ ${t.k+1}번째 실행에서 다시 포함 <span class="muted" style="font-weight:400">(${escH(t.between)})</span></div>`; });
+  const lastT=runs[runs.length-1]; if(first && !lastT.alive && !runs.some(t=>t.revive)) out+=`<div class="muted">끝까지 빠짐</div>`;
+  return out+`<details class="pdet"><summary>자세히</summary>${x.notes.join('<br>')}</details>`; }
 function procRows(rows,K){ if(!rows.length) return ''; const last=rows.filter(x=>x.st[K-1].alive).length;
-  return `<div style="margin-top:6px"><b>회차별 결과</b> <span class="muted">— 마지막 실행까지 1등이 남은 회차 ${last}/${rows.length}</span></div><div><table class="ht"><tr><th>회차</th><th>당첨번호</th>${Array.from({length:K},(_,i)=>`<th>${i+1}번째 실행<br>남은 후보수</th><th>1등</th>`).join('')}<th style="text-align:left">실행별 내용 (빠졌으면: 조건명 · 1등 번호가 나온 개수 · 설정 범위)</th></tr>
-  ${rows.slice().reverse().map(x=>`<tr><td>${x.r}</td><td style="white-space:nowrap">${x.W.slice(0,6).join(' ')} <span class="muted">+${x.W[6]}</span></td>${x.st.map(t=>`<td>${t.n.toLocaleString()}</td><td class="${t.alive?'cnt':'z0'}">${t.alive?'포함':'빠짐'}</td>`).join('')}<td style="text-align:left;font-size:11.5px;line-height:1.6">${x.notes.join('<br>')||'-'}</td></tr>`).join('')}</table></div>`; }
+  return `<div style="margin-top:6px"><b>회차별 결과</b> <span class="muted">— 마지막 실행까지 1등이 남은 회차 ${last}/${rows.length}</span></div><div><table class="ht"><tr><th>회차</th><th>당첨번호</th>${Array.from({length:K},(_,i)=>`<th>${i+1}번째 실행<br>남은 후보수</th><th>1등</th>`).join('')}<th style="text-align:left">1등을 뺀 조건 <span style="font-weight:400">(빨간 칸 = 1등 번호 개수가 설정 범위를 벗어난 조건)</span></th></tr>
+  ${rows.slice().reverse().map(x=>`<tr><td>${x.r}</td><td style="white-space:nowrap">${x.W.slice(0,6).join(' ')} <span class="muted">+${x.W[6]}</span></td>${x.st.map(t=>`<td>${t.n.toLocaleString()}</td><td class="${t.alive?'cnt':'z0'}">${t.alive?'포함':'빠짐'}</td>`).join('')}<td style="text-align:left;font-size:12px;line-height:1.7">${procCause(x)}</td></tr>`).join('')}</table></div>`; }
 function procTable(S,n,P,runIdx){ if(!n) return ''; const pct=(a,b)=>b?(a/b*100).toFixed(0)+'%':'-';
   let prevAvg=8145060; const rows=S.map((s,i)=>{ const avg=s.sum/Math.max(1,s.n), keepF=avg/prevAvg, surv=s.prevAlive?s.aliveGiven/s.prevAlive:0, eff=keepF?surv/keepF:0; prevAvg=avg;
     const desc=P.slice(i?runIdx[i-1]+1:0, runIdx[i]).map(procDesc).join(' → ')||'베이스 조건';
