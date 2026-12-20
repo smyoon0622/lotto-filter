@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.41";window.APP_BUILT="2026.12.20 09:20";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.42";window.APP_BUILT="2026.12.20 09:30";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -1515,14 +1515,17 @@ async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석
 const PROC_DEF=[{t:'run'},{t:'res',a:0,b:5},{t:'relax'},{t:'run'},{t:'inv',a:0,b:4},{t:'run'}];
 const PROC_T={run:'실행', cond:'조건 넣기·출현범위 정하기', res:'결과 조합 재조건화', inv:'반대 후보군 재조건화', relax:'조건완화', soft:'점수 방식 켜기'};
 let PROC_STOP=false, REPLAY=false;
-function procSteps(){ ST.proc=ST.proc&&ST.proc.length?ST.proc:JSON.parse(JSON.stringify(PROC_DEF)); return ST.proc; }
+function procDefault(){ return JSON.parse(JSON.stringify(ST.procDef&&ST.procDef.length?ST.procDef:PROC_DEF)); }
+function procSteps(){ ST.proc=ST.proc&&ST.proc.length?ST.proc:procDefault(); return ST.proc; }
 function procHtml(){ const P=procSteps(); return `<div class="proc"><b>🔁 내 절차</b> <span class="muted">— 지금 설정(출현범위·필터설정·직접추가 조건·조건완화 설정)을 그대로 쓰고, 회차마다 베이스 조건을 새로 가져와 아래 순서대로 진행합니다</span>
   <ol id="procList">${P.map((x,i)=>`<li><select data-pi="${i}" data-pk="t">${Object.entries(PROC_T).map(([k,v])=>`<option value="${k}"${x.t===k?' selected':''}>${v}</option>`).join('')}</select>
     ${x.t==='res'||x.t==='inv'?` 출현범위 <input type="number" data-pi="${i}" data-pk="a" value="${x.a??0}" min="0" max="6" style="width:42px">-<input type="number" data-pi="${i}" data-pk="b" value="${x.b??5}" min="0" max="6" style="width:42px">`:''}
     ${x.t==='soft'?` <input type="number" data-pi="${i}" data-pk="a" value="${x.a??1}" min="0" max="10" style="width:42px">개까지 틀려도 통과`:''}
     ${x.t==='cond'?` <select data-pi="${i}" data-pk="key">${relaxOptions(x.key||'f:all')}</select> <select data-pi="${i}" data-pk="off"><option value="0"${x.off?'':' selected'}>넣기</option><option value="1"${x.off?' selected':''}>빼기(끄기)</option></select>${x.off?'':` 출현범위 <input type="number" data-pi="${i}" data-pk="a" value="${x.a??0}" min="0" max="6" style="width:42px">-<input type="number" data-pi="${i}" data-pk="b" value="${x.b??3}" min="0" max="6" style="width:42px">`}`:''}
     <button class="small" data-pdel="${i}">삭제</button></li>`).join('')}</ol>
-  <button class="small" id="btnProcAdd">+ 단계 추가</button> <button class="small" id="btnProcDef">기본 절차로</button>
+  <button class="small" id="btnProcAdd">+ 단계 추가</button> <button class="small" id="btnProcDef">기본 절차 불러오기</button> <button class="small" id="btnProcSetDef" title="지금 절차를 기본 절차로 저장합니다">지금 절차를 기본으로 저장</button>
+  <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap"><b>저장한 절차</b> <select id="procSel">${Object.keys(ST.procs||{}).length?Object.keys(ST.procs).map(n=>`<option>${escH(n)}</option>`).join(''):'<option value="">(없음)</option>'}</select> <button class="small" id="btnProcLoad">불러오기</button> <button class="small" id="btnProcDel">삭제</button>
+    · <input type="text" id="procName" placeholder="절차 이름 예: 점수방식1개" style="width:150px"> <button class="small primary" id="btnProcSave">이름 붙여 저장</button></div>
   · 최근 <input type="number" id="procN" value="${ST.procN||20}" min="3" max="200" style="width:56px">회차 <button class="small primary" id="btnProcGo">돌려보기 시작</button> <button class="small" id="btnProcStop">중지</button>
   <div class="muted" style="font-size:11.5px;margin-top:4px">한 회차에 실행 단계 수 × 2~9초 걸립니다 (20회차·실행 3번이면 약 3~8분). 돌리는 동안 화면을 그대로 두세요. 끝나면 지금 설정으로 되돌립니다.</div>
   <div id="procOut" style="margin-top:8px"></div></div>`; }
@@ -1534,7 +1537,13 @@ document.getElementById('logBody').addEventListener('change', e=>{ const i=e.tar
 document.getElementById('logBody').addEventListener('click', e=>{ const t=e.target;
   if(t.dataset.pdel!==undefined){ procSteps().splice(+t.dataset.pdel,1); save(); $('logBody').innerHTML=procHtml(); }
   else if(t.id==='btnProcAdd'){ procSteps().push({t:'run'}); save(); $('logBody').innerHTML=procHtml(); }
-  else if(t.id==='btnProcDef'){ ST.proc=JSON.parse(JSON.stringify(PROC_DEF)); save(); $('logBody').innerHTML=procHtml(); }
+  else if(t.id==='btnProcDef'){ ST.proc=procDefault(); save(); $('logBody').innerHTML=procHtml(); toast('기본 절차를 불러왔습니다'); }
+  else if(t.id==='btnProcSetDef'){ ST.procDef=JSON.parse(JSON.stringify(procSteps())); save(); toast('지금 절차를 기본 절차로 저장했습니다'); }
+  else if(t.id==='btnProcSave'){ const n=$('procName').value.trim(); if(!n) return toast('절차 이름을 넣어 주세요'); ST.procs=ST.procs||{}; const ex=!!ST.procs[n];
+    if(ex && t.dataset.confirm!==n){ t.dataset.confirm=n; t.textContent='덮어쓰기?'; return toast(`"${n}" 절차가 이미 있습니다. 한 번 더 누르면 덮어씁니다`); }
+    ST.procs[n]=JSON.parse(JSON.stringify(procSteps())); save(); $('logBody').innerHTML=procHtml(); $('procSel').value=n; toast(`"${n}" 절차를 저장했습니다`); }
+  else if(t.id==='btnProcLoad'){ const n=$('procSel').value; if(!n||!(ST.procs||{})[n]) return toast('저장한 절차가 없습니다'); ST.proc=JSON.parse(JSON.stringify(ST.procs[n])); save(); $('logBody').innerHTML=procHtml(); $('procSel').value=n; $('procName').value=n; toast(`"${n}" 절차를 불러왔습니다`); }
+  else if(t.id==='btnProcDel'){ const n=$('procSel').value; if(!n||!(ST.procs||{})[n]) return; if(t.dataset.confirm!==n){ t.dataset.confirm=n; t.textContent='정말 삭제?'; return; } delete ST.procs[n]; save(); $('logBody').innerHTML=procHtml(); toast(`"${n}" 절차를 삭제했습니다`); }
   else if(t.id==='btnProcStop'){ PROC_STOP=true; }
   else if(t.id==='btnProcGo'){ ST.procN=Math.max(3,Math.min(200,+$('procN').value||20)); save(); procReplay(ST.procN); } });
 function procCond(st){ const key=st.key||'f:all', a=+st.a||0, b=st.b??6, off=!!st.off;
