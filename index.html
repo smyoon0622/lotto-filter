@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.48";window.APP_BUILT="2026.12.20 13:58";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.49";window.APP_BUILT="2026.12.25 05:10";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -1517,16 +1517,17 @@ function procFsEv(e){ const pf=e.target.closest('[data-pfs]'); if(!pf) return fa
   if(t.dataset.fslink){ const q=fs[t.dataset.fslink]=fs[t.dataset.fslink]||{on:true,v:''}; q.link=t.checked; save(); $('procBox').innerHTML=procHtml(); return true; }
   if(t.dataset.fs) (fs[t.dataset.fs]=fs[t.dataset.fs]||{v:''}).on=t.checked; else if(t.dataset.fsv) (fs[t.dataset.fsv]=fs[t.dataset.fsv]||{on:false}).v=t.value.trim(); save(); return true; }
 function procBaseSnap(){ const en={}, rg={}; F.forEach(f=>{ en[f.id]=enabled(f); rg[f.id]=rangeOf(f).slice(); }); return {t:'base', en, rg, fs:ST.fsAll!==false?1:0, fsv:JSON.parse(JSON.stringify(ST.fs||{}))}; }
-function procFix(P){ if(!P.some(x=>x.t==='base')) P.unshift(procBaseSnap()); P.forEach(x=>{ if(x.t==='relax'&&!x.list) x.list=(ST.relax||[]).map(r=>({...r})); }); return P; }
+function procFix(P){ if(!P.some(x=>x.t==='base')) P.unshift(procBaseSnap()); P.forEach(x=>{ if(x.t==='base'&&!x.mode) x.mode='def'; if(x.t==='relax'&&!x.list) x.list=(ST.relax||[]).map(r=>({...r})); }); return P; }
 function procDefault(){ return procFix(JSON.parse(JSON.stringify(ST.procDef&&ST.procDef.length?ST.procDef:PROC_DEF))); }
 function procSteps(){ ST.proc=ST.proc&&ST.proc.length?procFix(ST.proc):procDefault(); return ST.proc; }
 function procHtml(){ const P=procSteps(); return `<div class="proc"><div class="muted" style="margin-bottom:6px">과거 회차에서는 <b>베이스 조건과 그 후보숫자만</b> 가져옵니다. 켜짐·출현범위·2단계 필터설정·조건완화·순서는 모두 아래 절차에 적은 대로 따릅니다. 화면의 1~4단계 설정, 직접추가 조건, 후보숫자 수기 수정, 번호판 고정·제외는 쓰지 않습니다.</div><b>🔁 내 절차</b>
   <ol id="procList">${P.map((x,i)=>`<li><select data-pi="${i}" data-pk="t">${Object.entries(PROC_T).map(([k,v])=>`<option value="${k}"${x.t===k?' selected':''}>${v}</option>`).join('')}</select>
     ${x.t==='res'||x.t==='inv'?` 출현범위 <input type="number" data-pi="${i}" data-pk="a" value="${x.a??0}" min="0" max="6" style="width:42px">-<input type="number" data-pi="${i}" data-pk="b" value="${x.b??5}" min="0" max="6" style="width:42px">`:''}
     ${x.t==='base'?`<div style="margin:4px 0 6px 4px">
-      <details data-pop="b${i}"${PROC_OPEN.has('b'+i)?' open':''}><summary><b>베이스 조건</b> ${F.filter(f=>x.en[f.id]).length}개 켬 · 출현범위 <span class="muted">(과거 회차에서는 후보숫자만 새로 계산)</span></summary>
-      <div style="margin:4px 0 6px;max-width:780px">${F.map(f=>{ const g=x.rg[f.id]||f.range; return `<label style="display:inline-block;min-width:235px;font-size:12px;margin:1px 0"><input type="checkbox" data-pi="${i}" data-pk="en" data-fid="${f.id}"${x.en[f.id]?' checked':''}> ${escH(nameOf(f))} <input type="number" data-pi="${i}" data-pk="rga" data-fid="${f.id}" value="${g[0]}" min="0" max="6" style="width:46px;padding:2px 4px">-<input type="number" data-pi="${i}" data-pk="rgb" data-fid="${f.id}" value="${g[1]}" min="0" max="6" style="width:46px;padding:2px 4px"></label>`; }).join('')}
-      <div style="margin-top:4px"><button class="small" data-pbsnap="${i}">3단계 화면의 켜짐·출현범위 가져오기</button></div></div></details>
+      <details data-pop="b${i}"${PROC_OPEN.has('b'+i)?' open':''}><summary><b>베이스 조건</b> ${x.mode==='custom'?`${F.filter(f=>x.en[f.id]).length}개 켬 · 직접 정한 출현범위`:`기본 모델 ${F.length}개 모두 · 기본 출현범위`} <span class="muted">(과거 회차에서는 후보숫자만 새로 계산)</span></summary>
+      <div style="margin:4px 0 6px;max-width:780px"><div style="margin-bottom:4px"><label class="kv"><input type="radio" name="pmode${i}" data-pi="${i}" data-pk="mode" value="def"${x.mode!=='custom'?' checked':''}> 기본 모델 (${F.length}개 모두 켬 · 기본 출현범위)</label> &nbsp; <label class="kv"><input type="radio" name="pmode${i}" data-pi="${i}" data-pk="mode" value="custom"${x.mode==='custom'?' checked':''}> 직접 정함</label></div>
+      ${x.mode!=='custom'?`<div>${F.map(f=>`<span class="pok">${escH(nameOf(f))} ${defaultOf(f).join('-')}</span>`).join('')}</div><div class="muted" style="font-size:11.5px;margin-top:3px">조건완화 단계에서 목록에 있는 조건만 범위가 바뀌고, 목록에 없는 조건은 이 기본 출현범위를 그대로 씁니다. 데이터가 없는 회차의 조건(1억선생·모의번호 등)은 빠집니다.</div></div></details>`:`${F.map(f=>{ const g=x.rg[f.id]||f.range; return `<label style="display:inline-block;min-width:235px;font-size:12px;margin:1px 0"><input type="checkbox" data-pi="${i}" data-pk="en" data-fid="${f.id}"${x.en[f.id]?' checked':''}> ${escH(nameOf(f))} <input type="number" data-pi="${i}" data-pk="rga" data-fid="${f.id}" value="${g[0]}" min="0" max="6" style="width:46px;padding:2px 4px">-<input type="number" data-pi="${i}" data-pk="rgb" data-fid="${f.id}" value="${g[1]}" min="0" max="6" style="width:46px;padding:2px 4px"></label>`; }).join('')}
+      <div style="margin-top:4px"><button class="small" data-pbsnap="${i}">3단계 화면의 켜짐·출현범위 가져오기</button></div></div></details>`}
       <details data-pop="f${i}"${PROC_OPEN.has('f'+i)?' open':''}><summary><b>2단계 필터설정</b> <label onclick="event.stopPropagation()"><input type="checkbox" data-pi="${i}" data-pk="fs"${x.fs?' checked':''}> 적용</label> <span class="muted">(이 절차 전용 · 화면의 2단계와 따로 저장)</span></summary>
       <div style="margin:4px 0 6px;max-width:900px"><div style="margin-bottom:6px"><button class="small" data-pfsnap="${i}">2단계 화면 설정 가져오기</button> <button class="small" data-pfsoff="${i}">전체 해제</button></div><div class="fs pfs" data-pfs="${i}">${procFsHtml(x)}</div></div></details></div>`:''}
     ${x.t==='relax'?` <span class="muted" style="font-size:12px">${(x.list||[]).map(r=>`${escH(relaxLabel(r.key))} ${r.min}-${r.max}`).join(' · ')||'없음'}</span> <button class="small" data-prsnap="${i}">지금 조건완화 설정 담기</button>`:''}
@@ -1542,13 +1543,14 @@ function procHtml(){ const P=procSteps(); return `<div class="proc"><div class="
 function openProc(){ const b=$('procBox'); if(b) b.innerHTML=procHtml(); }
 document.getElementById('procBox').addEventListener('change', e=>{ if(procFsEv(e)) return; const i=e.target.dataset.pi; if(i===undefined) return; const P=procSteps(), k=e.target.dataset.pk;
   if(k==='t'){ const t=e.target.value; P[+i]=t==='base'?procBaseSnap():t==='relax'?{t, list:(ST.relax||[]).map(r=>({...r}))}:t==='cond'?{t, key:'f:all', a:0, b:3, off:0}:{t, a:t==='inv'?0:t==='soft'?1:0, b:t==='inv'?4:5}; save(); $('procBox').innerHTML=procHtml(); }
+  else if(k==='mode'){ P[+i].mode=e.target.value; save(); $('procBox').innerHTML=procHtml(); }
   else if(k==='en'){ P[+i].en[e.target.dataset.fid]=e.target.checked; save(); }
   else if(k==='rga'||k==='rgb'){ const fid=e.target.dataset.fid, f=F.find(z=>z.id===fid), g=(P[+i].rg[fid]||f.range).slice(); g[k==='rga'?0:1]=Math.max(0,Math.min(6,+e.target.value||0)); P[+i].rg[fid]=g; save(); }
   else if(k==='fs'){ P[+i].fs=e.target.checked?1:0; save(); }
   else if(k==='key'){ P[+i].key=e.target.value; save(); } else if(k==='off'){ P[+i].off=+e.target.value; save(); $('procBox').innerHTML=procHtml(); } else { P[+i][k]=Math.max(0,Math.min(6,+e.target.value||0)); save(); } });
 document.getElementById('procBox').addEventListener('click', e=>{ const t=e.target;
   if(t.dataset.pdel!==undefined){ procSteps().splice(+t.dataset.pdel,1); save(); $('procBox').innerHTML=procHtml(); }
-  else if(t.dataset.pbsnap!==undefined){ const st=procSteps()[+t.dataset.pbsnap], sn=procBaseSnap(); st.en=sn.en; st.rg=sn.rg; save(); $('procBox').innerHTML=procHtml(); toast('3단계 화면의 켜짐·출현범위를 가져왔습니다'); }
+  else if(t.dataset.pbsnap!==undefined){ const st=procSteps()[+t.dataset.pbsnap], sn=procBaseSnap(); st.en=sn.en; st.rg=sn.rg; st.mode='custom'; save(); $('procBox').innerHTML=procHtml(); toast('3단계 화면의 켜짐·출현범위를 가져왔습니다'); }
   else if(t.dataset.pfsnap!==undefined){ procSteps()[+t.dataset.pfsnap].fsv=JSON.parse(JSON.stringify(ST.fs||{})); save(); $('procBox').innerHTML=procHtml(); toast('2단계 화면 설정을 이 절차로 가져왔습니다'); }
   else if(t.dataset.pfsoff!==undefined){ const st=procSteps()[+t.dataset.pfsoff]; Object.values(st.fsv||{}).forEach(q=>q.on=false); save(); $('procBox').innerHTML=procHtml(); }
   else if(t.dataset.prsnap!==undefined){ procSteps()[+t.dataset.prsnap].list=(ST.relax||[]).map(r=>({...r})); save(); $('procBox').innerHTML=procHtml(); toast('지금 조건완화 설정을 이 단계에 담았습니다'); }
@@ -1568,7 +1570,7 @@ function procCond(st){ const key=st.key||'f:all', a=+st.a||0, b=st.b??6, off=!!s
   if(key.startsWith('f:')){ const id=key.slice(2); ST.enabled[id]=!off; if(!off) ST.ranges[id]=[a,b]; refreshBase(true); recomputeBT(); }
   ST.conds.forEach(c=>{ if(!relaxMatch(c,key)) return; c.on=!off; if(!off){ c.min=a; c.max=b; if(c.items) c.items.forEach(x=>{x.min=a;x.max=b;}); } });
   save(); renderConds(); }
-function procDesc(x){ return x.t==='base'?`시작 조건(베이스 ${F.filter(f=>x.en[f.id]).length}개${x.fs?'+필터설정':''})`:x.t==='cond'?`${relaxLabel(x.key||'f:all')} ${x.off?'빼기':`${x.a}-${x.b}`}`:PROC_T[x.t]+(x.t==='res'||x.t==='inv'?` ${x.a}-${x.b}`:x.t==='soft'?` ${x.a}개`:''); }
+function procDesc(x){ return x.t==='base'?`시작 조건(${x.mode==='custom'?`베이스 ${F.filter(f=>x.en[f.id]).length}개`:'기본 모델'}${x.fs?'+필터설정':''})`:x.t==='cond'?`${relaxLabel(x.key||'f:all')} ${x.off?'빼기':`${x.a}-${x.b}`}`:PROC_T[x.t]+(x.t==='res'||x.t==='inv'?` ${x.a}-${x.b}`:x.t==='soft'?` ${x.a}개`:''); }
 function waitRun(){ const t0=Date.now(); return new Promise((res,rej)=>{ const t=setInterval(()=>{ if(RES && $('resCount').textContent.indexOf('계산')<0){ clearInterval(t); res(RES); } else if(!RES && $('resCount').textContent.indexOf('계산')<0 && Date.now()-t0>3000){ clearInterval(t); rej(new Error('실행이 시작되지 않았습니다: '+$('condErr').textContent)); } else if(Date.now()-t0>600000){ clearInterval(t); rej(new Error('실행 시간 초과')); } }, 150); }); }
 function nearMiss(f){ const m=String(f.val).match(/^(\d+)/), r=String(f.rng).match(/^(\d+)-(\d+)$/); if(!m||!r) return null; const v=+m[1], a=+r[1], b=+r[2]; return v<a?a-v:v>b?v-b:0; }
 async function procReplay(N){
@@ -1597,7 +1599,7 @@ async function procReplay(N){
           alivePrev=alive; k++; }
         else if(st.t==='res'||st.t==='inv'){ if(!RES||!RES.total) continue; VIEW=st.t==='inv'?'inv':'res'; INV=null; $('addMin').value=st.a??0; $('addMax').value=st.b??5; $('btnAddAll').click(); VIEW='res'; INV=null; }
         else if(st.t==='relax'){ applyRelax(st.list||ST.relax); }
-        else if(st.t==='base'){ F.forEach(f=>{ ST.enabled[f.id]=!!st.en[f.id]; if(st.rg[f.id]) ST.ranges[f.id]=st.rg[f.id].slice(); }); if(st.fsv) ST.fs=JSON.parse(JSON.stringify(st.fsv)); ST.fsAll=!!st.fs; refreshBase(true); renderConds(); }
+        else if(st.t==='base'){ F.forEach(f=>{ if(st.mode!=='custom'){ ST.enabled[f.id]=true; ST.ranges[f.id]=defaultOf(f).slice(); } else { ST.enabled[f.id]=!!st.en[f.id]; if(st.rg[f.id]) ST.ranges[f.id]=st.rg[f.id].slice(); } }); if(st.fsv) ST.fs=JSON.parse(JSON.stringify(st.fsv)); ST.fsAll=!!st.fs; refreshBase(true); renderConds(); }
         else if(st.t==='cond'){ procCond(st); }
         else if(st.t==='soft'){ ST.soft={on:true, miss:+st.a||1}; }
       }
