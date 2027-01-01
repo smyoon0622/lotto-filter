@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.54";window.APP_BUILT="2027.01.01 19:30";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.55";window.APP_BUILT="2027.01.02 06:30";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -1495,12 +1495,13 @@ document.getElementById('btnLogAll').addEventListener('click', ()=>renderLogAll(
 async function renderLog(r){ $('logBody').innerHTML='<div class="muted">분석 중…</div>'; const A=await analyzeRound(r);
   const head=A.W?`<div style="margin:4px 0 8px"><b>${r}회 당첨번호</b> ${A.W.join(' ')} + ${A.b}</div>`:`<div class="muted" style="margin:4px 0 8px">${r}회는 아직 추첨 전이라 기록만 보여줍니다. 추첨 후 다시 열면 단계마다 1등이 살아 있었는지 분석합니다.</div>`;
   if(!A.rows.length&&!A.ticket){ $('logBody').innerHTML=head+'<div class="muted">이 회차 기록이 없습니다. 1.0.38부터 [실행]·[txt 내보내기]를 할 때마다 자동으로 기록됩니다.</div>'; return; }
-  let n=0; const tr=A.rows.map(x=>{ const e=x.e, tm=new Date(e.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  let n=0; const tr=A.rows.map((x,li)=>{ const cb=`<td><input type="checkbox" data-li="${li}"></td>`; const e=x.e, tm=new Date(e.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
     if(e.k==='run'){ n++; const st=!A.W?'-':x.miss?`<span class="muted">${x.miss}</span>`:x.fails.length?`<span class="fno">✗ 1등 제외</span><div style="font-size:11.5px;text-align:left">${x.fails.map(f=>`<b>${f.name}</b> ${f.val} <span class="muted">(허용 ${f.rng})</span>`).join('<br>')}</div>`:'<span class="fok">✓ 1등 살아있음</span>';
-      return `<tr class="${x.fails&&x.fails.length?'lfail':''}"><td>${n}</td><td>${tm}</td><td>실행</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${x.diff}</td><td>${st}</td></tr>`; }
-    return `<tr><td></td><td>${tm}</td><td>내보내기</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${e.view==='inv'?'반대 후보군':'결과 조합'} ${e.sel?'선택한 것':'전체'} txt${e.stored?'':' (30만 개 초과라 번호는 저장 안 함)'}</td><td>${A.W&&x.rank?rankTxt(x.rank):'-'}</td></tr>`; }).join('');
+      return `<tr class="${x.fails&&x.fails.length?'lfail':''}">${cb}<td>${n}</td><td>${tm}</td><td>실행</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${x.diff}</td><td>${st}</td></tr>`; }
+    return `<tr>${cb}<td></td><td>${tm}</td><td>내보내기</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${e.view==='inv'?'반대 후보군':'결과 조합'} ${e.sel?'선택한 것':'전체'} txt${e.stored?'':' (30만 개 초과라 번호는 저장 안 함)'}</td><td>${A.W&&x.rank?rankTxt(x.rank):'-'}</td></tr>`; }).join('');
   const tk=A.ticket?`<div style="margin-top:10px"><b>구매 용지</b> ${A.ticket.n}게임 · ${rankTxt(A.ticket)}</div>`:'';
-  $('logBody').innerHTML=head+`<table class="ht ltab"><tr><th>#</th><th>시각</th><th>행동</th><th>결과</th><th>바뀐 점 (직전 실행 대비)</th><th>1등</th></tr>${tr}</table>`+tk
+  const tb=`<div class="logtools" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px"><button class="small" id="logJunk" title="같은 조건 다시 실행·결과 0개·똑같은 내보내기 반복을 골라 체크합니다">불필요한 것 고르기</button><button class="small" id="logDelSel">선택 삭제</button><button class="small" id="logDelRound">${r}회 기록 전체 삭제</button><button class="small" id="logDelAll">모든 회차 기록 삭제</button><span class="muted" id="logToolMsg" style="font-size:11.5px;align-self:center"></span></div>`;
+  $('logBody').innerHTML=head+tb+`<table class="ht ltab"><tr><th><input type="checkbox" id="logSelAll" title="모두 선택"></th><th>#</th><th>시각</th><th>행동</th><th>결과</th><th>바뀐 점 (직전 실행 대비)</th><th>1등</th></tr>${tr}</table>`+tk
     +`<div class="muted" style="font-size:11.5px;margin-top:8px">1등 칸: 그 실행의 조건·필터설정에 실제 1등 번호를 넣어 본 결과. ✗면 아래 적힌 조건이 1등을 뺀 것 · 묶음 조건(결과조합·반대후보군)도 그때 저장한 묶음으로 확인</div>`; }
 async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석 중…</div>';
   const rs=Object.keys(ST.log||{}).map(Number).filter(r=>DR[r]).sort((a,b)=>b-a); if(!rs.length){ $('logBody').innerHTML='<div class="muted">추첨이 끝난 회차의 기록이 아직 없습니다. 기록이 쌓이면 여기서 어떤 조건이 1등을 자주 빼는지 모아 보여줍니다.</div>'; return; }
@@ -1514,6 +1515,26 @@ async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석
   $('logBody').innerHTML=`<div style="margin:4px 0 8px"><b>기록된 ${total}개 회차</b> 중 마지막 실행에 1등이 남아 있던 회차 <b>${kept}개</b></div>
     <b>마지막 실행에서 1등을 뺀 조건 (많은 순)</b><table class="ht" style="margin:4px 0 12px"><tr><th>조건</th><th>1등 뺀 회차 수</th><th>회차</th></tr>${ks.map(([k,v])=>`<tr><td>${k}</td><td class="cnt">${v.n}</td><td style="text-align:left">${v.rs.join(', ')}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">없음</td></tr>'}</table>
     <b>회차별</b><table class="ht"><tr><th>회차</th><th>실행</th><th>1등 제외 시점</th><th>마지막 실행에서 1등 뺀 조건</th><th>마지막 내보내기</th><th>구매 용지</th></tr>${rowsH.join('')}</table>`; }
+
+/* ---------- 작업 기록 정리·삭제 (1.0.55) ---------- */
+function logJunkIdx(r){ const L=(ST.log||{})[r]||[], out=[]; let prev=null, prevE=null;
+  L.forEach((e,i)=>{ if(e.k==='run'){ if(!e.n) out.push(i); else if(prev && prev.n===e.n && diffRuns(prev,e).startsWith('변경 없음')) out.push(L.indexOf(prev));
+      if(e.n) prev=e; }
+    else if(e.k==='export'){ if(!e.n) out.push(i); else if(prevE && prevE.n===e.n && prevE.view===e.view && !!prevE.sel===!!e.sel) out.push(L.indexOf(prevE)); prevE=e; } });
+  return [...new Set(out)]; }
+function logDelEntries(r, idxs){ const L=(ST.log||{})[r]; if(!L) return 0; const del=new Set(idxs); let n=0;
+  ST.log[r]=L.filter((e,i)=>{ if(!del.has(i)) return true; n++; IDB.del((e.k==='run'?'log:':'loge:')+r+':'+e.t); return false; });
+  if(!ST.log[r].some(e=>e.k==='run')) Object.keys(ST.logB||{}).forEach(k=>{ if(+k.split(':')[1]===r){ delete ST.logB[k]; IDB.del(k); } });
+  if(!ST.log[r].length) delete ST.log[r]; save(); return n; }
+function logDelAllRounds(){ let n=0; Object.keys(ST.log||{}).forEach(r=>{ n+=logDelEntries(+r, ST.log[r].map((e,i)=>i)); }); Object.keys(ST.logB||{}).forEach(k=>{ delete ST.logB[k]; IDB.del(k); }); ST.log={}; save(); return n; }
+function logArm(b,msg){ if(b.dataset.armed){ delete b.dataset.armed; return true; } b.dataset.armed='1'; const o=b.textContent; b.textContent=msg; setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent=o; } },4000); return false; }
+function logReopen(r){ const keep=r; openLog(); const has=[...$('logRound').options].some(o=>+o.value===keep); if(has){ $('logRound').value=String(keep); renderLog(keep); } }
+document.getElementById('logBody').addEventListener('change', e=>{ if(e.target.id==='logSelAll') $('logBody').querySelectorAll('input[data-li]').forEach(c=>c.checked=e.target.checked); });
+document.getElementById('logBody').addEventListener('click', e=>{ const id=e.target.id, r=+$('logRound').value; if(!id) return;
+  if(id==='logJunk'){ const J=logJunkIdx(r); $('logBody').querySelectorAll('input[data-li]').forEach(c=>c.checked=J.includes(+c.dataset.li)); $('logToolMsg').textContent=J.length?`불필요한 기록 ${J.length}건을 체크했습니다. 확인 후 [선택 삭제]를 누르세요`:'불필요한 기록이 없습니다'; }
+  else if(id==='logDelSel'){ const s=[...$('logBody').querySelectorAll('input[data-li]:checked')].map(c=>+c.dataset.li); if(!s.length) return toast('지울 기록을 체크하세요'); if(!logArm(e.target,`${s.length}건 삭제? 한 번 더`)) return; const n=logDelEntries(r,s); toast(`작업 기록 ${n}건을 지웠습니다`); logReopen(r); }
+  else if(id==='logDelRound'){ const L=(ST.log||{})[r]||[]; if(!L.length) return toast('지울 기록이 없습니다'); if(!logArm(e.target,`${r}회 ${L.length}건 모두 삭제? 한 번 더`)) return; const n=logDelEntries(r,L.map((x,i)=>i)); toast(`${r}회 작업 기록 ${n}건을 지웠습니다`); logReopen(r); }
+  else if(id==='logDelAll'){ if(!Object.keys(ST.log||{}).length) return toast('지울 기록이 없습니다'); if(!logArm(e.target,'모든 회차 기록 삭제? 한 번 더')) return; const n=logDelAllRounds(); toast(`모든 작업 기록 ${n}건을 지웠습니다`); logReopen(r); } });
 
 /* ---------- 절차 저장 · 과거 회차로 돌려보기 (1.0.39) ---------- */
 const PROC_DEF=[{t:'run'},{t:'res',a:0,b:5},{t:'relax'},{t:'run'},{t:'inv',a:0,b:4},{t:'run'}];
