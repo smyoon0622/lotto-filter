@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.58";window.APP_BUILT="2027.01.02 16:10";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.59";window.APP_BUILT="2027.01.02 16:40";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -2475,26 +2475,34 @@ document.addEventListener('change', e=>{ const i=e.target.dataset&&e.target.data
 ST.rsaves = ST.rsaves || {};   // round -> {at, data}
 const RS_KEYS=['ranges','enabled','params','names','star','defaults','over','fs','fsAll','relax','numSel','featOn','notes'];
 function renderRs(){ const sel=$('rsSel'); if(!sel) return; const ks=Object.keys(ST.rsaves).map(Number).sort((a,b)=>b-a);
-  sel.innerHTML = ks.length ? ks.map(k=>`<option value="${k}" ${k===R?'selected':''}>${k}회 · ${ST.rsaves[k].at}${ST.rsaves[k].nc?` · 조건 ${ST.rsaves[k].nc}개`:''}</option>`).join('') : '<option value="">저장된 회차 없음</option>'; }
-$('btnRsSave').addEventListener('click', ()=>{
+  sel.innerHTML = ks.length ? ks.map(k=>`<option value="${k}" ${k===R?'selected':''}>${k}회 · ${ST.rsaves[k].at}${ST.rsaves[k].nc?` · 조건 ${ST.rsaves[k].nc}개`:''}${ST.rsaves[k].data&&ST.rsaves[k].data.big?` · 결과조합 ${ST.rsaves[k].data.big}개 포함`:' · 결과조합 없음'}</option>`).join('') : '<option value="">저장된 회차 없음</option>'; }
+$('btnRsSave').addEventListener('click', async ()=>{
+  const b=$('btnRsSave');
+  if(ST.rsaves[R] && !confirmSoft(R)) return;
+  if(ST.conds.some(c=>(c.combos||c.sets)&&c.loading)){ toast('큰 조건을 불러오는 중이라 끝나면 저장합니다…'); for(let k=0;k<100&&ST.conds.some(c=>c.loading);k++) await new Promise(r=>setTimeout(r,200)); }
   const data={}; RS_KEYS.forEach(k=>{ if(ST[k]!==undefined) data[k]=JSON.parse(JSON.stringify(ST[k])); });
-  const bigC=ST.conds.filter(c=>c.combos||c.sets), skip=0;
-  if(bigC.some(c=>c.loading)) return toast('큰 조건을 아직 불러오는 중입니다. 잠시 후 다시 저장하세요');
+  const bigC=ST.conds.filter(c=>c.combos||c.sets);
   data.conds=ST.conds.filter(c=>!c.combos&&!c.sets).map(c=>JSON.parse(JSON.stringify(c)));
   data.ord=ST.conds.map(c=>(c.combos||c.sets)?'b':'s');
-  if(bigC.length){ data.big=bigC.length; IDB.put('rs:'+R, bigC.map(c=>Object.assign({},c))); } else IDB.del('rs:'+R);
-  const d=new Date(), at=`${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-  if(ST.rsaves[R] && !confirmSoft(R)) return;
-  ST.rsaves[R]={at, nc:data.conds.length+bigC.length, data}; bkMark(); save(); renderRs();
-  toast(`${R}회 설정을 저장했습니다 (조건 ${data.conds.length+bigC.length}개`+(bigC.length?` · 결과조합·용지 ${bigC.length}개 포함`:'')+')'); });
-function confirmSoft(r){ const b=$('btnRsSave'); if(b.dataset.armed==String(r)){ delete b.dataset.armed; return true; } b.dataset.armed=String(r); toast(`${r}회 저장본이 있습니다. 덮어쓰려면 한 번 더 누르세요`); setTimeout(()=>{ delete b.dataset.armed; },4000); return false; }
+  b.disabled=true; b.textContent='저장 중…';
+  try{
+    if(bigC.length){ data.big=bigC.length; data.bigN=bigC.map(c=>c.combos?c.combos.length/6:(c.sets?c.sets.length:0));
+      const ok=await IDB.put('rs:'+R, bigC.map(c=>Object.assign({},c)));
+      const chk=ok?await IDB.get('rs:'+R):null;
+      if(!chk||chk.length!==bigC.length){ toast('결과조합 저장에 실패했습니다 (기기 저장공간 확인). 설정 백업 파일로 저장해 주세요'); return; } }
+    else await IDB.del('rs:'+R);
+    const d=new Date(), at=`${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    ST.rsaves[R]={at, nc:data.conds.length+bigC.length, data}; bkMark(); save(); renderRs();
+    toast(`${R}회 설정을 저장했습니다 (조건 ${data.conds.length+bigC.length}개`+(bigC.length?` · 결과조합 묶음 ${bigC.length}개(${data.bigN.reduce((a,x)=>a+x,0).toLocaleString()}줄) 포함`:'')+')');
+  } finally { b.disabled=false; b.textContent='💾 이 회차 설정 저장'; } });
+function confirmSoft(r){ const b=$('btnRsSave'); if(b.dataset.armed==String(r)){ delete b.dataset.armed; b.textContent='💾 이 회차 설정 저장'; return true; } b.dataset.armed=String(r); b.textContent=`⚠ ${r}회 덮어쓰기? 한 번 더`; toast(`${r}회 저장본이 이미 있습니다. 덮어쓰려면 버튼을 한 번 더 누르세요`); setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent='💾 이 회차 설정 저장'; } },5000); return false; }
 $('btnRsLoad').addEventListener('click', async ()=>{ const r=+$('rsSel').value; const sv=ST.rsaves[r]; if(!sv) return toast('불러올 저장본이 없습니다');
-  const d=sv.data; let bigs=[]; if(d.big){ bigs=(await IDB.get('rs:'+r))||[]; if(bigs.length<d.big) toast('큰 조건 일부를 이 기기에서 찾지 못했습니다'); } RS_KEYS.forEach(k=>{ if(d[k]!==undefined) ST[k]=JSON.parse(JSON.stringify(d[k])); });
+  const d=sv.data; let bigs=[]; if(d.big){ bigs=(await IDB.get('rs:'+r))||[]; if(bigs.length<d.big) toast('결과조합 묶음을 이 기기에서 찾지 못했습니다'); } RS_KEYS.forEach(k=>{ if(d[k]!==undefined) ST[k]=JSON.parse(JSON.stringify(d[k])); });
   ST.fs=Object.assign(fsDefaults(), ST.fs||{});
   { const sm=(d.conds||[]).map(c=>({...JSON.parse(JSON.stringify(c)), id:++condSeq})), bg=bigs.map(c=>{ const x=Object.assign({},c,{id:++condSeq}); delete x.loading; if(x.combos instanceof Uint8Array) x.combos=x.combos.slice(); return x; });
     if(d.ord){ let i=0,j=0; ST.conds=d.ord.map(o=>o==='b'?bg[j++]:sm[i++]).filter(Boolean); ST.conds.push(...sm.slice(i),...bg.slice(j)); } else ST.conds=sm.concat(bg); }
   R=r; ST.curRound=r; save(); recomputeBT(); renderAll(); refreshBase(true); renderConds(); renderRoundInfo(); if(RES) renderRank(); if(typeof renderRelaxBtn==='function') renderRelaxBtn(); renderRs();
-  toast(`${r}회 설정을 불러왔습니다 (${sv.at} 저장)`); });
+  toast(`${r}회 설정을 불러왔습니다 (${sv.at} 저장`+(d.big?` · 결과조합 ${bigs.length}개 포함`:` · 이 저장본에는 결과조합이 없습니다. 결과조합까지 넣으려면 다시 저장하세요`)+')'); });
 $('btnRsDel').addEventListener('click', ()=>{ const r=+$('rsSel').value; if(!ST.rsaves[r]) return; const b=$('btnRsDel');
   if(b.dataset.armed!=String(r)){ b.dataset.armed=String(r); toast(`${r}회 저장본을 지우려면 한 번 더 누르세요`); setTimeout(()=>{ delete b.dataset.armed; },4000); return; }
   delete b.dataset.armed; delete ST.rsaves[r]; IDB.del('rs:'+r); bkMark(); save(); renderRs(); toast(`${r}회 저장본을 지웠습니다`); });
