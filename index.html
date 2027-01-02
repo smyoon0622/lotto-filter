@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.56";window.APP_BUILT="2027.01.02 15:00";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.57";window.APP_BUILT="2027.01.02 15:40";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -371,7 +371,7 @@ aside.hist{max-height:none;overflow:hidden;border:0;border-radius:0;margin-top:0
     <span>숫자 칸을 누르면 후보에 넣거나 뺄 수 있습니다.</span>
   </div>
   <div class="row" style="margin-top:12px"><button id="btnHist">과거 당첨번호 전체 보기</button>
-    <span id="saBtns" class="kv" style="display:none;gap:6px"><button id="btnBackup">설정 백업</button><label class="kv filebtn"><span>설정 불러오기</span><input type="file" id="fileRestore" accept=".json,application/json"></label><span class="muted" id="appVer" style="font-size:12px"></span></span></div>
+    <span id="saBtns" class="kv" style="display:none;gap:6px"><button id="btnBackup">설정 백업</button><button id="btnBkDir" title="PC 크롬·엣지: 폴더를 정하면 기록이 바뀔 때마다 그 폴더에 백업 파일을 자동 저장">자동 백업 폴더</button><label class="kv filebtn"><span>설정 불러오기</span><input type="file" id="fileRestore" accept=".json,application/json"></label><span class="muted" id="appVer" style="font-size:12px"></span></span></div>
   <div id="histBox" style="display:none;margin-top:10px">
     <div class="row"><input type="text" id="histQ" placeholder="회차 또는 번호 검색 (예: 1200 / 7 23)" style="width:280px"><span class="muted" id="histInfo"></span></div>
     <div class="hist" id="histList"></div>
@@ -538,7 +538,7 @@ const IDB={ db:null, saved:new WeakSet(),
   async keys(){ const db=await this.open(); if(!db) return []; return new Promise(res=>{ try{ const q=db.transaction('blobs').objectStore('blobs').getAllKeys(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]); }catch(e){ res([]); } }); },
   async get(k){ const db=await this.open(); if(!db) return null; return new Promise(res=>{ try{ const q=db.transaction('blobs').objectStore('blobs').get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }catch(e){ res(null); } }); },
   async prune(keep){ const db=await this.open(); if(!db) return; try{ const st=db.transaction('blobs','readwrite').objectStore('blobs'); const q=st.getAllKeys(); q.onsuccess=()=>q.result.forEach(k=>{ if(!keep.has(k) && String(k)[0]==='c') st.delete(k); }); }catch(e){} } };
-function save(){ saveNums(); try { const big=new Set();
+function save(){ saveNums(); keepSave(); try { const big=new Set();
   (ST.conds||[]).forEach(c=>{ if(c.combos instanceof Uint8Array && c.combos.length>300000){ const k='c'+c.id; big.add(k); if(!IDB.saved.has(c.combos)){ IDB.saved.add(c.combos); IDB.put(k,c.combos); } } });
   if(big.size || save.hadBig) { IDB.prune(big); save.hadBig=big.size>0; }
   localStorage.setItem(KEY, JSON.stringify(ST, function(k,v){ if(v instanceof Uint8Array){ if(v.length<=300000) return {__u8:u8ToB64(v)}; return {__idb:'c'+this.id}; } return v; })); }
@@ -1458,11 +1458,11 @@ function logRun(snap, total, names){ if(REPLAY) return; try{
   const r=snap.round, L=logList(r), id=Date.now(); ST.logB=ST.logB||{};
   const lite={...snap, act:snap.act.map(x=>{ if(!x.flat) return x; const k=`logb:${r}:${x.id}:${x.flat.length}`; if(!ST.logB[k]){ ST.logB[k]=1; IDB.put(k, x.flat); } return {...x, flat:null, fref:k}; })};
   lite.total=total; lite.fsn=names.slice(); IDB.put(`log:${r}:${id}`, lite);
-  L.push({k:'run', t:id, n:total, fs:names.slice(), conds:snap.act.map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0}))});
+  bkMark(); L.push({k:'run', t:id, n:total, fs:names.slice(), conds:snap.act.map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0}))});
   logPrune(); save(); }catch(e){ console.warn('log', e); } }
 function logExport(useSel, cnt){ try{ if(!RES) return; const r=RES.round, L=logList(r), id=Date.now(), max=300000;
   if(cnt<=max){ const f=new Uint8Array(cnt*6); let j=0; forEachView((i,d,o)=>{ if(useSel&&!isSel(i)) return; for(let q=0;q<6;q++) f[j++]=d[o+q]; }); IDB.put(`loge:${r}:${id}`, f); }
-  L.push({k:'export', t:id, n:cnt, sel:useSel, view:VIEW, stored:cnt<=max}); save(); }catch(e){ console.warn('log', e); } }
+  bkMark(); L.push({k:'export', t:id, n:cnt, sel:useSel, view:VIEW, stored:cnt<=max}); save(); }catch(e){ console.warn('log', e); } }
 function logPrune(){ const rs=Object.keys(ST.log||{}).map(Number).sort((a,b)=>b-a); const keep=new Set(rs.slice(0,30));
   rs.forEach(r=>{ if(!keep.has(r)) delete ST.log[r]; });
   const old=rs.slice(12); if(!old.length) return; // 묶음 데이터는 최근 12회차만
@@ -1526,7 +1526,7 @@ async function logRecover(){ const ks=(await IDB.keys()).map(String).filter(k=>/
       logList(r).push({k:'run', t:tt, n:(v.total>=0?v.total:-1), fs:v.fsn||Object.keys(fsv).filter(q=>fsv[q]&&fsv[q].on), conds:(v.act||[]).map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0})), rec:1}); }
     else { const n=(v.length||0)/6; logList(r).push({k:'export', t:tt, n, sel:false, view:'res', stored:true, rec:1}); }
     add++; rounds.add(r); }
-  rounds.forEach(r=>ST.log[r].sort((a,b)=>a.t-b.t)); if(add) save();
+  rounds.forEach(r=>ST.log[r].sort((a,b)=>a.t-b.t)); if(add){ bkMark(); save(); }
   return {add, rounds:[...rounds].sort((a,b)=>b-a)}; }
 document.getElementById('btnLogRecover').addEventListener('click', async ()=>{ const o=await logRecover();
   if(!o.add){ toast('복구할 기록이 없습니다 (기기에 남은 데이터 없음)'); return; }
@@ -1541,7 +1541,7 @@ function logJunkIdx(r){ const L=(ST.log||{})[r]||[], out=[]; let prev=null, prev
 function logDelEntries(r, idxs){ const L=(ST.log||{})[r]; if(!L) return 0; const del=new Set(idxs); let n=0;
   ST.log[r]=L.filter((e,i)=>{ if(!del.has(i)) return true; n++; IDB.del((e.k==='run'?'log:':'loge:')+r+':'+e.t); return false; });
   if(!ST.log[r].some(e=>e.k==='run')) Object.keys(ST.logB||{}).forEach(k=>{ if(+k.split(':')[1]===r){ delete ST.logB[k]; IDB.del(k); } });
-  if(!ST.log[r].length) delete ST.log[r]; save(); return n; }
+  if(!ST.log[r].length) delete ST.log[r]; if(n) bkMark(); save(); return n; }
 function logDelAllRounds(){ let n=0; Object.keys(ST.log||{}).forEach(r=>{ n+=logDelEntries(+r, ST.log[r].map((e,i)=>i)); }); Object.keys(ST.logB||{}).forEach(k=>{ delete ST.logB[k]; IDB.del(k); }); ST.log={}; save(); return n; }
 function logArm(b,msg){ if(b.dataset.armed){ delete b.dataset.armed; return true; } b.dataset.armed='1'; const o=b.textContent; b.textContent=msg; setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent=o; } },4000); return false; }
 function logReopen(r){ const keep=r; openLog(); const has=[...$('logRound').options].some(o=>+o.value===keep); if(has){ $('logRound').value=String(keep); renderLog(keep); } }
@@ -2277,7 +2277,7 @@ async function logDump(){ const o={}; for(const r of Object.keys(ST.rsaves||{}))
 function exportState(logs){ return JSON.stringify({app:'lotto-base-filter', ver:window.APP_VERSION, saved:new Date().toISOString(), state:ST, res:resPack(), round:R, logs:logs||null}, packRep); }
 $('btnBackup').addEventListener('click', ()=>{ if(ST.conds.some(c=>c.loading)) return toast('큰 조건 묶음을 불러오는 중입니다. 잠시 후 다시 눌러 주세요');
   toast('설정 파일 만드는 중…'); logDump().then(logs=>{ const blob=new Blob([exportState(logs)],{type:'application/json'}); const a=document.createElement('a');
-  const d=new Date(), p2=x=>String(x).padStart(2,'0'); a.href=URL.createObjectURL(blob); a.download=`로또필터_설정_${R}회_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.json`; document.body.appendChild(a); a.click(); a.remove();
+  const d=new Date(), p2=x=>String(x).padStart(2,'0'); a.href=URL.createObjectURL(blob); a.download=`로또필터_설정_${R}회_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.json`; document.body.appendChild(a); a.click(); a.remove(); bkDone();
   const mb=blob.size/1048576; toast(`설정 파일을 저장했습니다 (${mb<1?Math.ceil(blob.size/1024)+'KB':mb.toFixed(1)+'MB'} · 조건 ${ST.conds.length}개${RES?` · 결과 ${RES.total.toLocaleString()}개 포함`:''} · 작업 기록 포함)`); }); });
 $('fileRestore').addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); toast('설정 파일을 읽는 중…');
   r.onload=async ()=>{ try{ const js=JSON.parse(r.result, packRev); if(!js.state) throw new Error('설정 파일이 아닙니다');
@@ -2477,7 +2477,7 @@ $('btnRsSave').addEventListener('click', ()=>{
   if(bigC.length){ data.big=bigC.length; IDB.put('rs:'+R, bigC.map(c=>Object.assign({},c))); } else IDB.del('rs:'+R);
   const d=new Date(), at=`${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   if(ST.rsaves[R] && !confirmSoft(R)) return;
-  ST.rsaves[R]={at, nc:data.conds.length+bigC.length, data}; save(); renderRs();
+  ST.rsaves[R]={at, nc:data.conds.length+bigC.length, data}; bkMark(); save(); renderRs();
   toast(`${R}회 설정을 저장했습니다 (조건 ${data.conds.length+bigC.length}개`+(bigC.length?` · 결과조합·용지 ${bigC.length}개 포함`:'')+')'); });
 function confirmSoft(r){ const b=$('btnRsSave'); if(b.dataset.armed==String(r)){ delete b.dataset.armed; return true; } b.dataset.armed=String(r); toast(`${r}회 저장본이 있습니다. 덮어쓰려면 한 번 더 누르세요`); setTimeout(()=>{ delete b.dataset.armed; },4000); return false; }
 $('btnRsLoad').addEventListener('click', async ()=>{ const r=+$('rsSel').value; const sv=ST.rsaves[r]; if(!sv) return toast('불러올 저장본이 없습니다');
@@ -2489,7 +2489,49 @@ $('btnRsLoad').addEventListener('click', async ()=>{ const r=+$('rsSel').value; 
   toast(`${r}회 설정을 불러왔습니다 (${sv.at} 저장)`); });
 $('btnRsDel').addEventListener('click', ()=>{ const r=+$('rsSel').value; if(!ST.rsaves[r]) return; const b=$('btnRsDel');
   if(b.dataset.armed!=String(r)){ b.dataset.armed=String(r); toast(`${r}회 저장본을 지우려면 한 번 더 누르세요`); setTimeout(()=>{ delete b.dataset.armed; },4000); return; }
-  delete b.dataset.armed; delete ST.rsaves[r]; IDB.del('rs:'+r); save(); renderRs(); toast(`${r}회 저장본을 지웠습니다`); });
+  delete b.dataset.armed; delete ST.rsaves[r]; IDB.del('rs:'+r); bkMark(); save(); renderRs(); toast(`${r}회 저장본을 지웠습니다`); });
+/* ---------- 기록 보존 · 자동 백업 (1.0.57) ---------- */
+// 중요한 기록(작업기록·회차별 저장·절차·직접입력·메모)을 IndexedDB에도 따로 보관 → 브라우저 저장공간이 부족해도 안 사라짐
+var KEEP_T=null, KEEP_DIRTY=false, PERSIST=null, BK_T=null, BK_DIR=null, BK_PERM='', BK_BUSY=false;
+function keepSnap(){ const o={at:Date.now()}; ['log','logB','rsaves','procs','procDef','proc','eok','mock','ticketText','added','memo','notes','myFeats','bkDirty','bkAt'].forEach(k=>{ if(ST[k]!==undefined) o[k]=ST[k]; }); return o; }
+function keepSave(){ KEEP_DIRTY=true; clearTimeout(KEEP_T); KEEP_T=setTimeout(keepFlush,300); }
+async function keepFlush(){ clearTimeout(KEEP_T); KEEP_T=null; let ok=false; try{ ok=await IDB.put('keep', keepSnap()); }catch(e){} if(ok) KEEP_DIRTY=false; bkBar(); if((ST.bkDirty||0)>0) bkSchedule(); }
+async function keepMerge(){ let add=0; try{ const m=await IDB.get('keep'); if(m){
+    if(m.log){ ST.log=ST.log||{}; for(const r in m.log){ const L=ST.log[r]=ST.log[r]||[], ts=new Set(L.map(e=>e.t)); (m.log[r]||[]).forEach(e=>{ if(!ts.has(e.t)){ L.push(e); add++; } }); L.sort((a,b)=>a.t-b.t); } }
+    ['logB','rsaves','procs','eok','mock','ticketText','added','notes'].forEach(k=>{ const o=m[k]; if(o&&typeof o==='object'&&!Array.isArray(o)){ ST[k]=ST[k]||{}; for(const x in o) if(!(x in ST[k])){ ST[k][x]=o[x]; add++; } } });
+    if(!ST.memo && m.memo){ ST.memo=m.memo; add++; }
+    if((m.bkDirty||0)>(ST.bkDirty||0)) ST.bkDirty=m.bkDirty; } }catch(e){}
+  if(add){ save(); try{ renderRs(); renderCards(); }catch(e){} toast(`기기에 따로 보관된 기록 ${add}건을 되살렸습니다`); } else keepSave(); bkBar(); }
+function bkMark(){ ST.bkDirty=(ST.bkDirty||0)+1; }
+function bkDone(){ ST.bkDirty=0; ST.bkAt=Date.now(); save(); bkBar(); }
+async function bkBuild(){ const logs=await logDump(); return exportState(logs); }
+function bkName(daily){ const d=new Date(), p2=x=>String(x).padStart(2,'0'); return daily?`로또필터_자동백업_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}.json`:'로또필터_자동백업_최신.json'; }
+async function bkWrite(){ if(!BK_DIR||BK_BUSY) return false; if(ST.conds.some(c=>c.loading)){ bkSchedule(); return false; }
+  try{ if((await BK_DIR.queryPermission({mode:'readwrite'}))!=='granted'){ BK_PERM='prompt'; bkBar(); return false; } }catch(e){ return false; }
+  BK_BUSY=true; try{ const txt=await bkBuild();
+    for(const nm of [bkName(false), bkName(true)]){ const fh=await BK_DIR.getFileHandle(nm,{create:true}); const w=await fh.createWritable(); await w.write(txt); await w.close(); }
+    BK_PERM='granted'; bkDone(); return true; }catch(e){ console.warn('autobackup',e); toast('자동 백업 파일 쓰기 실패: '+e.message); return false; } finally{ BK_BUSY=false; } }
+function bkSchedule(){ if(!BK_DIR) return; clearTimeout(BK_T); BK_T=setTimeout(bkWrite,4000); }
+async function bkPickDir(){ if(!window.showDirectoryPicker){ toast('이 브라우저는 폴더 자동 백업을 지원하지 않습니다 (PC 크롬·엣지에서 가능). [기기에 지금 저장]을 이용하세요'); return; }
+  try{ const h=await window.showDirectoryPicker({id:'lottoBackup', mode:'readwrite'}); BK_DIR=h; await IDB.put('bkDir',h); BK_PERM='granted'; toast('자동 백업 폴더를 정했습니다. 기록이 바뀔 때마다 이 폴더에 저장합니다'); bkMark(); await bkWrite(); }catch(e){ if(e.name!=='AbortError') toast('폴더 지정 실패: '+e.message); } }
+async function bkReperm(){ if(!BK_DIR) return bkPickDir(); try{ const p=await BK_DIR.requestPermission({mode:'readwrite'}); BK_PERM=p; if(p==='granted'){ toast('자동 백업을 다시 켰습니다'); await bkWrite(); } }catch(e){} bkBar(); }
+async function bkNow(){ const txt=await bkBuild(); const blob=new Blob([txt],{type:'application/json'}); const a=document.createElement('a'); const d=new Date(), p2=x=>String(x).padStart(2,'0');
+  a.href=URL.createObjectURL(blob); a.download=`로또필터_설정_${R}회_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.json`; document.body.appendChild(a); a.click(); a.remove(); bkDone(); toast('기기에 백업 파일을 저장했습니다'); }
+function bkBar(){ let b=document.getElementById('bkBar'); if(!b){ b=document.createElement('div'); b.id='bkBar'; b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:60;background:#fff7e6;border:1px solid #f0b35a;border-radius:10px;padding:6px 10px;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;gap:6px;align-items:center;flex-wrap:wrap;max-width:94vw';
+    b.addEventListener('click',e=>{ const a=e.target.dataset.bk; if(a==='now') bkNow(); else if(a==='dir') bkPickDir(); else if(a==='perm') bkReperm(); else if(a==='hide'){ b.style.display='none'; b.dataset.hid=String(ST.bkDirty||0); } }); document.body.appendChild(b); }
+  const n=ST.bkDirty||0, fail=SAVE_WARNED; let msg='', btn='';
+  if(BK_DIR && BK_PERM==='prompt'){ msg=`자동 백업이 멈춰 있습니다${n?` (백업 안 된 변경 ${n}건)`:''}`; btn='<button class="small primary" data-bk="perm">자동 백업 다시 켜기</button>'; }
+  else if(n>0 && !BK_DIR){ msg=`기기 파일로 백업 안 된 변경 ${n}건 (작업기록·회차별 저장)`; btn='<button class="small primary" data-bk="now">기기에 지금 저장</button>'+(window.showDirectoryPicker?'<button class="small" data-bk="dir">자동 백업 폴더 정하기</button>':''); }
+  if(fail){ msg=(msg?msg+' · ':'')+'브라우저 기본 저장공간이 부족합니다(기록은 따로 보관 중)'; }
+  if(!msg || b.dataset.hid===String(n)&&!fail){ b.style.display='none'; return; }
+  b.innerHTML=`<span>💾 ${msg}</span>${btn}<button class="small" data-bk="hide">나중에</button>`; b.style.display='flex'; }
+window.addEventListener('beforeunload', e=>{ if(KEEP_DIRTY) keepFlush(); if(KEEP_DIRTY || BK_BUSY || (ST.bkDirty||0)>0){ e.preventDefault(); e.returnValue='저장하지 않은 기록이 있습니다. 나가기 전에 [기기에 지금 저장]을 누르세요.'; return e.returnValue; } });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden'){ if(KEEP_DIRTY) keepFlush(); if(BK_DIR&&(ST.bkDirty||0)>0) bkWrite(); } });
+function storeInfo(){ const el=document.getElementById('appVer'); if(!el) return; const base='버전 '+(window.APP_VERSION||''); el.textContent=base+(PERSIST===true?' · 영구 저장 켜짐':PERSIST===false?' · 영구 저장 꺼짐(브라우저가 지울 수 있음)':'')+(BK_DIR?` · 자동 백업 ${BK_PERM==='granted'?'켜짐':'멈춤'}`:''); }
+async function keepInit(){ try{ if(navigator.storage&&navigator.storage.persist){ PERSIST=await navigator.storage.persisted(); if(!PERSIST) PERSIST=await navigator.storage.persist(); } }catch(e){}
+  try{ const h=await IDB.get('bkDir'); if(h&&h.queryPermission){ BK_DIR=h; BK_PERM=await h.queryPermission({mode:'readwrite'}); } }catch(e){}
+  await keepMerge(); storeInfo(); if(BK_DIR&&BK_PERM==='granted'&&(ST.bkDirty||0)>0) bkSchedule(); }
+document.getElementById('btnBkDir').addEventListener('click', ()=>BK_DIR&&BK_PERM!=='granted'?bkReperm():bkPickDir());
 /* ---------- init ---------- */
 R = latest()+1; if(ST.lastRound){ if(ST.lastRound<=latest()+1 && ST.lastRound>1) R=ST.lastRound; ST.curRound=ST.lastRound; delete ST.lastRound; } else if(ST.curRound && ST.curRound<=latest()+1 && ST.curRound>1) R=ST.curRound; if(!ST.curRound) ST.curRound=R; loadTicketText(); renderTkSaved();
 recomputeBT();
@@ -2503,6 +2545,7 @@ renderSlip();
 renderSoft();
 if(window.STANDALONE) standaloneInit();
 IDB.get('lastRes').then(v=>{ if(v && v.data && !RES){ try{ showRes(v); }catch(e){} } });
+keepInit();
 </script>
 </body>
 </html>
