@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.59";window.APP_BUILT="2027.01.02 16:40";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.60";window.APP_BUILT="2027.01.02 17:20";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -1067,7 +1067,7 @@ ST.conds = ST.conds.filter(c=>{ if(c.combos && c.combos.__u8drop) return false; 
   return true; });
 let condSeq = ST.conds.reduce((m,c)=>Math.max(m,c.id||0),0);
 ST.conds.forEach(c=>{ if(!c.id) c.id=++condSeq; });
-const SRC_LBL = {base:'베이스', upload:'업로드', combo:'결과조합', ticket:'구매용지', group:'5게임그룹', manual:'직접추가'};
+const SRC_LBL = {base:'베이스', upload:'업로드', combo:'결과조합', ticket:'구매용지', group:'5게임그룹', manual:'직접추가', memo:'참고메모'};
 function parseConds(text){
   const out=[], errs=[];
   text.split(/\r?\n/).forEach((ln,i)=>{ const s=ln.trim(); if(!s||s.startsWith('//')) return;
@@ -2462,12 +2462,52 @@ $('mfAdd').addEventListener('click', ()=>{ const t=$('mfT').value, g=t==='hoegi'
 document.addEventListener('click', e=>{ const d=e.target.dataset&&e.target.dataset.mydel; if(d===undefined) return; const b=e.target;
   if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='한 번 더'; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=''; b.textContent='삭제'; } },3000); return; }
   ST.myFeats=ST.myFeats.filter(f=>String(f.id)!==d); save(); renderSticky(); toast('내 특징을 지웠습니다'); });
+/* ---------- 참고 메모 → 조건으로 추가 (1.0.60) ---------- */
+const ENDN=ds=>{ const a=[]; for(let n=1;n<=45;n++) if(ds.includes(n%10)) a.push(n); return a; };
+const RNG=(a,b)=>{ const o=[]; for(let n=a;n<=b;n++) o.push(n); return o; };
+const PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37,41,43];
+const Qs=(nums,min,max,lab)=>[{nums:[...new Set(nums)].filter(n=>n>=1&&n<=45).sort((a,b)=>a-b),min,max,lab}];
+const RULE_Q=[
+ ()=>Qs([9],1,6), ()=>Qs(ENDN([3]),2,6), ()=>Qs([27],1,6), ()=>Qs(ENDN([8]),2,6), ()=>Qs([32],1,6), ()=>Qs([32],1,6), ()=>Qs([13],1,6), ()=>Qs([18],1,6),
+ ()=>Qs(ENDN([9]),2,6), ()=>Qs(RNG(20,29),0,0), ()=>null, ()=>Qs([22],1,6), ()=>Qs([5],1,6), ()=>Qs(ENDN([6]),1,6), ()=>Qs([5],1,6), ()=>Qs([2],1,6),
+ ()=>Qs([41],1,6), ()=>Qs([31],1,6), (R,P,P6)=>Qs(RNG(1,45).filter(x=>(P6.includes(x-1)||P6.includes(x+1))&&!P6.includes(x)),2,6), ()=>Qs([19],1,6), ()=>Qs([42],1,6), ()=>Qs(ENDN([4]),2,6), ()=>Qs([16],1,6), ()=>Qs(RNG(30,39),0,0),
+ ()=>Qs(RNG(20,29),0,1), ()=>Qs(RNG(10,19),1,6), ()=>Qs(PRIMES,0,1), ()=>null, ()=>null, ()=>Qs(RNG(40,45),1,6), ()=>Qs(RNG(10,19),2,6), ()=>Qs(RNG(20,29),0,1),
+ ()=>Qs(RNG(40,45),2,6), (R,P,P6)=>Qs(P6,1,6), ()=>Qs(RNG(20,29),0,1), ()=>Qs(RNG(1,9),2,6),
+ R=>Qs(WD(R-205)||[],1,6), R=>Qs(WD(R-313)||[],1,6), R=>Qs(WD(R-129)||[],1,6), R=>Qs(WD(R-44)||[],1,6)];
+function featCond(i,R){ const e=featEval(i,R); if(!e) return null; const P=WD(R-1); if(!P) return null; const P2=WD(R-2);
+  if(i>=FEATS.length){ const f=ST.myFeats[i-FEATS.length]; const m=Math.max(1,f.m||1);
+    if(f.t==='hoegi'){ const tg=WD(R-f.a[0]); return tg?Qs(tg,m,6):null; } return f.g==='num'?Qs(f.b,m,6):f.g==='end'?Qs(ENDN(f.b),m,6):Qs(P,m,6); }
+  const hk=(ks,lim)=>ks.filter(k=>missRun(R,k)===lim&&WD(R-k)).map(k=>({nums:WD(R-k).slice(),min:1,max:6,lab:`${k}회기`}));
+  switch(i){
+    case 0: return Qs(ENDN([3]),1,6); case 1: return Qs([28],1,6); case 2: { const Q=WD(R-62); return Q?Qs(ENDN([Q[2]%10]),1,6):null; }
+    case 3: return Qs(ENDN([1]),1,6); case 4: case 14: case 18: return Qs(P,1,6); case 5: return Qs(ENDN([7]),1,6);
+    case 6: case 15: return Qs(ENDN([1,5]),1,6);
+    case 7: return hk([35,187,218,349],2); case 9: return hk([18,20,56,82,94,120,152,153,164,198,264,344],3); case 10: return hk([91,107,173],4);
+    case 8: { const b=WD(R-5); return b?Qs(b.slice(3,6),1,6):null; }
+    case 11: { const a=runOf(P,3); return a===null?null:Qs([a-1,a,a+1,a+2,a+3],1,6); }
+    case 12: { const a=runOf(P,4); return a===null?null:Qs([a,a+1,a+2,a+3],2,6); }
+    case 16: { const k=P.indexOf(12); return (k>=0&&k<5&&P2)?Qs(ENDN([P2[k+1]%10]),1,6):null; }
+    case 17: return P2?Qs(P2,1,6):null;
+    default: if(i>=19&&RULE_Q[i-19]) return RULE_Q[i-19](R,P,P.slice(0,6)); }
+  return null; }
+function featCondName(i,q){ return (i>=FEATS.length?`내메모${i-FEATS.length+1}`:`메모${i+1}`)+(q.lab?` ${q.lab}`:''); }
+function featCondHas(i,q){ const nm=featCondName(i,q); return ST.conds.some(c=>c.src==='memo'&&c.name===nm); }
+function featCondAdd(i){ const Q=featCond(i,R); if(!Q||!Q.length) return 0; const e=featEval(i,R); let n=0;
+  Q.forEach(q=>{ if(!q.nums.length||featCondHas(i,q)) return; ST.conds.push({id:++condSeq, on:true, src:'memo', min:q.min, max:q.max, nums:q.nums, name:featCondName(i,q), desc:`${R}회 참고메모: ${(e&&e.txt||'').replace(/<[^>]+>/g,'')}`}); n++; });
+  return n; }
+document.addEventListener('click', e=>{ const d=e.target.dataset; if(!d) return;
+  if(d.fcond!==undefined){ const n=featCondAdd(+d.fcond); if(n){ save(); renderConds(); renderFeats(); toast(`참고 메모 조건 ${n}개를 4단계 조건에 추가했습니다`); } else toast('이미 조건에 있습니다'); }
+  else if(d.fcondall!==undefined){ let n=0; for(let i=0;i<NF();i++){ if(featChecked(i)) n+=featCondAdd(i); } if(n){ save(); renderConds(); renderFeats(); } toast(n?`이번 회차 해당 메모 조건 ${n}개를 추가했습니다`:'새로 추가할 메모 조건이 없습니다'); } });
+function featCondBtn(i){ const Q=featCond(i,R); if(!Q) return `<div class="muted" style="font-size:11px;margin-top:3px">이 항목은 조건으로 바꿀 수 없음(자리·합계 규칙)</div>`;
+  if(!Q.length) return ''; const has=Q.every(q=>featCondHas(i,q));
+  return has?`<div style="margin-top:3px"><span class="fok" style="font-size:12px">✓ 조건에 들어 있음</span></div>`
+    :`<div style="margin-top:3px"><button class="small primary" data-fcond="${i}">＋ 조건으로 추가</button> <span class="muted" style="font-size:11px">${Q.map(q=>`${q.lab?q.lab+' ':''}${q.nums.length>12?q.nums.length+'개 숫자':q.nums.join(',')} 중 ${q.min===q.max?q.min:q.min+'-'+q.max}개`).join(' / ')}</span></div>`; }
 function renderFeats(){ const box=$('featBox'); if(!box) return;
-  box.innerHTML=`<table class="memo-t feat"><tr><th>알림</th><th>구분</th><th>내용</th><th>${R}회 해당</th></tr>`+Array.from({length:NF()},(_,i)=>{ const my=i>=FEATS.length?ST.myFeats[i-FEATS.length]:null; const f=my?`<b>${escH(my.name||'내 특징')}</b><div class="muted" style="font-size:11.5px">${myDesc(my)}</div><button class="small" data-mydel="${my.id}">삭제</button>`:FEATS[i]; const on=featChecked(i), e=on?featEval(i,R):null;
+  box.innerHTML=`<div style="margin:0 0 6px"><button class="small primary" data-fcondall="1">🔔 ${R}회 해당 항목 모두 조건으로 추가</button> <span class="muted" style="font-size:11.5px">추가된 조건은 4단계 조건 목록에 '메모N'으로 들어가고, 회차를 바꾸면 지워집니다</span></div><table class="memo-t feat"><tr><th>알림</th><th>구분</th><th>내용</th><th>${R}회 해당</th></tr>`+Array.from({length:NF()},(_,i)=>{ const my=i>=FEATS.length?ST.myFeats[i-FEATS.length]:null; const f=my?`<b>${escH(my.name||'내 특징')}</b><div class="muted" style="font-size:11.5px">${myDesc(my)}</div><button class="small" data-mydel="${my.id}">삭제</button>`:FEATS[i]; const on=featChecked(i), e=on?featEval(i,R):null;
     const mark = e ? (e.hit===true?' <span class="fok">✓ 맞음</span>':e.hit===false?' <span class="fno">✗ 틀림</span>':'') : '';
     const res = !on ? '<span class="muted">꺼짐</span>'
-      : HOEGI_F[i] ? (e?`<span class="fal">🔔 해당 회기 있음</span>${mark}`:'<span class="muted">해당 회기 없음</span>')+`<details class="fdet" ${e?'open':''}><summary>회기별 보기</summary>${hoegiHtml(i,R)}</details>`
-      : e ? `<span class="fal">🔔 ${e.txt}</span>${mark}${featStatHtml(featStat(i,R))}` : '<span class="muted">-</span>';
+      : HOEGI_F[i] ? (e?`<span class="fal">🔔 해당 회기 있음</span>${mark}${featCondBtn(i)}`:'<span class="muted">해당 회기 없음</span>')+`<details class="fdet" ${e?'open':''}><summary>회기별 보기</summary>${hoegiHtml(i,R)}</details>`
+      : e ? `<span class="fal">🔔 ${e.txt}</span>${mark}${featCondBtn(i)}${featStatHtml(featStat(i,R))}` : '<span class="muted">-</span>';
     return `<tr class="${e?'alarm':''}"><td><input type="checkbox" data-feat="${i}" ${on?'checked':''}></td><td>${my?'내'+(i-FEATS.length+1):i+1}</td><td style="text-align:left">${f}</td><td style="text-align:left">${res}</td></tr>`; }).join('')+`</table>`; }
 document.addEventListener('change', e=>{ const i=e.target.dataset&&e.target.dataset.feat; if(i===undefined) return; const k=+i; if(k<FEATS.length) ST.featOn[k]=e.target.checked; else ST.myFeats[k-FEATS.length].on=e.target.checked; save(); renderSticky(); });
 
