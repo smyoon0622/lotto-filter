@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.55";window.APP_BUILT="2027.01.02 06:30";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.56";window.APP_BUILT="2027.01.02 15:00";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -311,7 +311,7 @@ aside.hist{max-height:none;overflow:hidden;border:0;border-radius:0;margin-top:0
 </header>
 <div id="camBox" class="cam-box" style="display:none"><div class="cam-in"><video id="camVid" playsinline muted></video><div class="cam-frame"></div>
   <div class="cam-bar"><span id="camMsg">용지의 QR코드를 네모 안에 맞춰 주세요</span><span><button class="small" id="btnCamFlip">카메라 전환</button> <button class="small primary" id="btnCamDone">완료</button></span></div></div></div>
-<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
+<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnLogRecover" class="small" title="기기에 남아 있는 실행·내보내기 데이터로 사라진 작업 기록 목록을 다시 만듭니다">기록 복구</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
 <aside class="hist" id="hist" aria-hidden="true"><div class="memo-h"><b id="histTitle">기록보기</b><span><button id="btnHistMore" class="small">30회 더 보기</button> <button id="btnHistClose" class="small">닫기</button></span></div><div class="hist-b" id="histBody"></div></aside>
 <aside class="memo" id="memo" aria-hidden="true">
   <div class="memo-h"><b>📒 참고 메모</b><button id="btnMemoClose" class="small">닫기</button></div>
@@ -535,6 +535,7 @@ const IDB={ db:null, saved:new WeakSet(),
   open(){ if(this.p) return this.p; this.p=new Promise(res=>{ try{ const r=indexedDB.open('lottoBaseFilter',1); r.onupgradeneeded=()=>r.result.createObjectStore('blobs'); r.onsuccess=()=>{ this.db=r.result; res(this.db); }; r.onerror=()=>res(null); }catch(e){ res(null); } }); return this.p; },
   async put(k,v){ const db=await this.open(); if(!db) return; return new Promise(res=>{ try{ const tx=db.transaction('blobs','readwrite'); tx.oncomplete=()=>res(true); tx.onerror=tx.onabort=()=>res(false); tx.objectStore('blobs').put(v,k); }catch(e){ res(false); } }); },
   async del(k){ const db=await this.open(); if(!db) return; try{ db.transaction('blobs','readwrite').objectStore('blobs').delete(k); }catch(e){} },
+  async keys(){ const db=await this.open(); if(!db) return []; return new Promise(res=>{ try{ const q=db.transaction('blobs').objectStore('blobs').getAllKeys(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]); }catch(e){ res([]); } }); },
   async get(k){ const db=await this.open(); if(!db) return null; return new Promise(res=>{ try{ const q=db.transaction('blobs').objectStore('blobs').get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }catch(e){ res(null); } }); },
   async prune(keep){ const db=await this.open(); if(!db) return; try{ const st=db.transaction('blobs','readwrite').objectStore('blobs'); const q=st.getAllKeys(); q.onsuccess=()=>q.result.forEach(k=>{ if(!keep.has(k) && String(k)[0]==='c') st.delete(k); }); }catch(e){} } };
 function save(){ saveNums(); try { const big=new Set();
@@ -1456,7 +1457,7 @@ function logList(r){ ST.log=ST.log||{}; return (ST.log[r]=ST.log[r]||[]); }
 function logRun(snap, total, names){ if(REPLAY) return; try{
   const r=snap.round, L=logList(r), id=Date.now(); ST.logB=ST.logB||{};
   const lite={...snap, act:snap.act.map(x=>{ if(!x.flat) return x; const k=`logb:${r}:${x.id}:${x.flat.length}`; if(!ST.logB[k]){ ST.logB[k]=1; IDB.put(k, x.flat); } return {...x, flat:null, fref:k}; })};
-  IDB.put(`log:${r}:${id}`, lite);
+  lite.total=total; lite.fsn=names.slice(); IDB.put(`log:${r}:${id}`, lite);
   L.push({k:'run', t:id, n:total, fs:names.slice(), conds:snap.act.map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0}))});
   logPrune(); save(); }catch(e){ console.warn('log', e); } }
 function logExport(useSel, cnt){ try{ if(!RES) return; const r=RES.round, L=logList(r), id=Date.now(), max=300000;
@@ -1488,7 +1489,7 @@ const RKN=['','1등','2등','3등','4등','5등'];
 function rankTxt(o){ return o.best?`<b class="${o.best===1?'fok':''}">최고 ${RKN[o.best]}</b> <span class="muted">(${[1,2,3,4,5].filter(k=>o.cnt[k]).map(k=>`${RKN[k]} ${o.cnt[k]}`).join(' · ')})</span>`:'<span class="muted">당첨 없음</span>'; }
 function openLog(){ const rs=Object.keys(ST.log||{}).map(Number).sort((a,b)=>b-a); if(!rs.includes(R)) rs.unshift(R);
   $('logRound').innerHTML=rs.map(r=>`<option value="${r}">${r}회 (${((ST.log||{})[r]||[]).length}건)${DR[r]?'':' · 추첨 전'}</option>`).join('');
-  $('logRound').value=String(RES?RES.round:R); $('logp').classList.add('on'); renderLog(+$('logRound').value); }
+  { let d=RES?RES.round:R; if(!((ST.log||{})[d]||[]).length){ const h=rs.filter(x=>((ST.log||{})[x]||[]).length); if(h.length) d=h[0]; } $('logRound').value=String(d); } $('logp').classList.add('on'); renderLog(+$('logRound').value); }
 document.getElementById('btnLogClose').addEventListener('click', ()=>document.getElementById('logp').classList.remove('on'));
 document.getElementById('logRound').addEventListener('change', e=>renderLog(+e.target.value));
 document.getElementById('btnLogAll').addEventListener('click', ()=>renderLogAll());
@@ -1497,7 +1498,7 @@ async function renderLog(r){ $('logBody').innerHTML='<div class="muted">분석 �
   if(!A.rows.length&&!A.ticket){ $('logBody').innerHTML=head+'<div class="muted">이 회차 기록이 없습니다. 1.0.38부터 [실행]·[txt 내보내기]를 할 때마다 자동으로 기록됩니다.</div>'; return; }
   let n=0; const tr=A.rows.map((x,li)=>{ const cb=`<td><input type="checkbox" data-li="${li}"></td>`; const e=x.e, tm=new Date(e.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
     if(e.k==='run'){ n++; const st=!A.W?'-':x.miss?`<span class="muted">${x.miss}</span>`:x.fails.length?`<span class="fno">✗ 1등 제외</span><div style="font-size:11.5px;text-align:left">${x.fails.map(f=>`<b>${f.name}</b> ${f.val} <span class="muted">(허용 ${f.rng})</span>`).join('<br>')}</div>`:'<span class="fok">✓ 1등 살아있음</span>';
-      return `<tr class="${x.fails&&x.fails.length?'lfail':''}">${cb}<td>${n}</td><td>${tm}</td><td>실행</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${x.diff}</td><td>${st}</td></tr>`; }
+      return `<tr class="${x.fails&&x.fails.length?'lfail':''}">${cb}<td>${n}</td><td>${tm}</td><td>실행</td><td>${e.n>=0?e.n.toLocaleString()+'개':'<span class="muted">복구됨(수 모름)</span>'}</td><td style="text-align:left;font-size:11.5px">${x.diff}</td><td>${st}</td></tr>`; }
     return `<tr>${cb}<td></td><td>${tm}</td><td>내보내기</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${e.view==='inv'?'반대 후보군':'결과 조합'} ${e.sel?'선택한 것':'전체'} txt${e.stored?'':' (30만 개 초과라 번호는 저장 안 함)'}</td><td>${A.W&&x.rank?rankTxt(x.rank):'-'}</td></tr>`; }).join('');
   const tk=A.ticket?`<div style="margin-top:10px"><b>구매 용지</b> ${A.ticket.n}게임 · ${rankTxt(A.ticket)}</div>`:'';
   const tb=`<div class="logtools" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px"><button class="small" id="logJunk" title="같은 조건 다시 실행·결과 0개·똑같은 내보내기 반복을 골라 체크합니다">불필요한 것 고르기</button><button class="small" id="logDelSel">선택 삭제</button><button class="small" id="logDelRound">${r}회 기록 전체 삭제</button><button class="small" id="logDelAll">모든 회차 기록 삭제</button><span class="muted" id="logToolMsg" style="font-size:11.5px;align-self:center"></span></div>`;
@@ -1515,6 +1516,21 @@ async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석
   $('logBody').innerHTML=`<div style="margin:4px 0 8px"><b>기록된 ${total}개 회차</b> 중 마지막 실행에 1등이 남아 있던 회차 <b>${kept}개</b></div>
     <b>마지막 실행에서 1등을 뺀 조건 (많은 순)</b><table class="ht" style="margin:4px 0 12px"><tr><th>조건</th><th>1등 뺀 회차 수</th><th>회차</th></tr>${ks.map(([k,v])=>`<tr><td>${k}</td><td class="cnt">${v.n}</td><td style="text-align:left">${v.rs.join(', ')}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">없음</td></tr>'}</table>
     <b>회차별</b><table class="ht"><tr><th>회차</th><th>실행</th><th>1등 제외 시점</th><th>마지막 실행에서 1등 뺀 조건</th><th>마지막 내보내기</th><th>구매 용지</th></tr>${rowsH.join('')}</table>`; }
+
+/* ---------- 작업 기록 복구 (1.0.56) ---------- */
+async function logRecover(){ const ks=(await IDB.keys()).map(String).filter(k=>/^loge?:\d+:\d+$/.test(k)); ST.log=ST.log||{}; ST.logB=ST.logB||{};
+  const have=new Set(); Object.keys(ST.log).forEach(r=>ST.log[r].forEach(e=>have.add((e.k==='run'?'log:':'loge:')+r+':'+e.t)));
+  let add=0; const rounds=new Set();
+  for(const k of ks){ if(have.has(k)) continue; const [kind,rs,ts]=k.split(':'), r=+rs, tt=+ts; const v=await IDB.get(k); if(!v) continue;
+    if(kind==='log'){ const fsv=v.fsv||{}; (v.act||[]).forEach(x=>{ if(x.fref) ST.logB[x.fref]=1; });
+      logList(r).push({k:'run', t:tt, n:(v.total>=0?v.total:-1), fs:v.fsn||Object.keys(fsv).filter(q=>fsv[q]&&fsv[q].on), conds:(v.act||[]).map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0})), rec:1}); }
+    else { const n=(v.length||0)/6; logList(r).push({k:'export', t:tt, n, sel:false, view:'res', stored:true, rec:1}); }
+    add++; rounds.add(r); }
+  rounds.forEach(r=>ST.log[r].sort((a,b)=>a.t-b.t)); if(add) save();
+  return {add, rounds:[...rounds].sort((a,b)=>b-a)}; }
+document.getElementById('btnLogRecover').addEventListener('click', async ()=>{ const o=await logRecover();
+  if(!o.add){ toast('복구할 기록이 없습니다 (기기에 남은 데이터 없음)'); return; }
+  toast(`작업 기록 ${o.add}건 복구 (${o.rounds.join(', ')}회)`); openLog(); $('logRound').value=String(o.rounds[0]); renderLog(o.rounds[0]); });
 
 /* ---------- 작업 기록 정리·삭제 (1.0.55) ---------- */
 function logJunkIdx(r){ const L=(ST.log||{})[r]||[], out=[]; let prev=null, prevE=null;
