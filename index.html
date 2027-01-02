@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.60";window.APP_BUILT="2027.01.02 17:20";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.61";window.APP_BUILT="2027.01.02 17:50";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -1038,8 +1038,8 @@ function parseSpec(text, lo, hi){
   return al;
 }
 function buildFS(RR){ if(RR===undefined) RR=R;
-  const fs=ST.fs, on=id=>ST.fsAll!==false&&fs[id]&&fs[id].on, cfg={groups:[], gcount:[], runEx:[], pos:[null,null,null,null,null,null], hist:null}, errs=[], names=[];
-  const spec=(id,lo,hi,nm)=>{ if(!on(id)) return null; try{ const a=parseSpec(fs[id].v,lo,hi); if(a) names.push(nm); return a; }catch(e){ errs.push(`${nm}: ${e.message}`); return null; } };
+  const fs=ST.fs, on=id=>ST.fsAll!==false&&fs[id]&&fs[id].on, cfg={groups:[], gcount:[], runEx:[], pos:[null,null,null,null,null,null], hist:null, vals:{}}, errs=[], names=[];
+  const spec=(id,lo,hi,nm)=>{ if(!on(id)) return null; try{ const a=parseSpec(fs[id].v,lo,hi); if(a){ names.push(nm); cfg.vals[nm]=String(fs[id].v||''); } return a; }catch(e){ errs.push(`${nm}: ${e.message}`); return null; } };
   const grp=(id,nums,nm)=>{ const a=spec(id,0,6,nm); if(a) cfg.groups.push({nums, allow:a, name:nm, spec:fs[id].v, id}); };
   const P=DR[RR-1];
   if(P){ grp('carry',P.slice(0,6),'이월수'); grp('carryB',P.slice(0,7),'이월수(보너스)'); }
@@ -1458,7 +1458,7 @@ function logRun(snap, total, names){ if(REPLAY) return; try{
   const r=snap.round, L=logList(r), id=Date.now(); ST.logB=ST.logB||{};
   const lite={...snap, act:snap.act.map(x=>{ if(!x.flat) return x; const k=`logb:${r}:${x.id}:${x.flat.length}`; if(!ST.logB[k]){ ST.logB[k]=1; IDB.put(k, x.flat); } return {...x, flat:null, fref:k}; })};
   lite.total=total; lite.fsn=names.slice(); IDB.put(`log:${r}:${id}`, lite);
-  bkMark(); L.push({k:'run', t:id, n:total, fs:names.slice(), conds:snap.act.map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0}))});
+  bkMark(); L.push({k:'run', t:id, n:total, fs:names.slice(), fv:(snap.cfg&&snap.cfg.vals)?{...snap.cfg.vals}:undefined, conds:snap.act.map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0}))});
   logPrune(); save(); }catch(e){ console.warn('log', e); } }
 function logExport(useSel, cnt){ try{ if(!RES) return; const r=RES.round, L=logList(r), id=Date.now(), max=300000;
   if(cnt<=max){ const f=new Uint8Array(cnt*6); let j=0; forEachView((i,d,o)=>{ if(useSel&&!isSel(i)) return; for(let q=0;q<6;q++) f[j++]=d[o+q]; }); IDB.put(`loge:${r}:${id}`, f); }
@@ -1471,7 +1471,8 @@ function condKey(x){ return x.name; }
 function diffRuns(a,b){ if(!a) return '첫 실행'; const out=[]; const A=new Map(a.conds.map(x=>[condKey(x),x])), B=new Map(b.conds.map(x=>[condKey(x),x]));
   B.forEach((x,k)=>{ const y=A.get(k); if(!y) out.push(`+ ${k} ${x.min}-${x.max}`); else if(y.min!==x.min||y.max!==x.max) out.push(`${k} ${y.min}-${y.max} → ${x.min}-${x.max}`); });
   A.forEach((x,k)=>{ if(!B.has(k)) out.push(`− ${k}`); });
-  const fa=new Set(a.fs), fb=new Set(b.fs); fb.forEach(x=>{ if(!fa.has(x)) out.push(`+ 필터 ${x}`); }); fa.forEach(x=>{ if(!fb.has(x)) out.push(`− 필터 ${x}`); });
+  const fa=new Set(a.fs), fb=new Set(b.fs); fb.forEach(x=>{ if(!fa.has(x)) out.push(`+ 필터 ${x}${b.fv&&b.fv[x]?` ${b.fv[x]}`:''}`); }); fa.forEach(x=>{ if(!fb.has(x)) out.push(`− 필터 ${x}`); });
+  if(a.fv&&b.fv) fb.forEach(x=>{ if(fa.has(x) && a.fv[x]!==undefined && b.fv[x]!==undefined && a.fv[x]!==b.fv[x]) out.push(`필터 ${x} ${a.fv[x]} → ${b.fv[x]}`); });
   return out.length?out.join('<br>'):'변경 없음(같은 조건 다시 실행)'; }
 async function analyzeRound(r){ const L=(ST.log||{})[r]||[], w=DR[r]; const W=w?w.slice(0,6):null, b=w?w[6]:null; const rows=[];
   let prev=null;
@@ -1520,7 +1521,7 @@ async function logRecover(){ const ks=(await IDB.keys()).map(String).filter(k=>/
   let add=0; const rounds=new Set();
   for(const k of ks){ if(have.has(k)) continue; const [kind,rs,ts]=k.split(':'), r=+rs, tt=+ts; const v=await IDB.get(k); if(!v) continue;
     if(kind==='log'){ const fsv=v.fsv||{}; (v.act||[]).forEach(x=>{ if(x.fref) ST.logB[x.fref]=1; });
-      logList(r).push({k:'run', t:tt, n:(v.total>=0?v.total:-1), fs:v.fsn||Object.keys(fsv).filter(q=>fsv[q]&&fsv[q].on), conds:(v.act||[]).map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0})), rec:1}); }
+      logList(r).push({k:'run', t:tt, n:(v.total>=0?v.total:-1), fs:v.fsn||Object.keys(fsv).filter(q=>fsv[q]&&fsv[q].on), fv:(v.cfg&&v.cfg.vals)||undefined, conds:(v.act||[]).map(x=>({name:x.name, min:x.min, max:x.max, b:x.bundle?1:0})), rec:1}); }
     else { const n=(v.length||0)/6; logList(r).push({k:'export', t:tt, n, sel:false, view:'res', stored:true, rec:1}); }
     add++; rounds.add(r); }
   rounds.forEach(r=>ST.log[r].sort((a,b)=>a.t-b.t)); if(add){ bkMark(); save(); }
