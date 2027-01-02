@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>window.STANDALONE=true;window.APP_VERSION="1.0.57";window.APP_BUILT="2027.01.02 15:40";</script>
+<script>window.STANDALONE=true;window.APP_VERSION="1.0.58";window.APP_BUILT="2027.01.02 16:10";</script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -311,7 +311,7 @@ aside.hist{max-height:none;overflow:hidden;border:0;border-radius:0;margin-top:0
 </header>
 <div id="camBox" class="cam-box" style="display:none"><div class="cam-in"><video id="camVid" playsinline muted></video><div class="cam-frame"></div>
   <div class="cam-bar"><span id="camMsg">용지의 QR코드를 네모 안에 맞춰 주세요</span><span><button class="small" id="btnCamFlip">카메라 전환</button> <button class="small primary" id="btnCamDone">완료</button></span></div></div></div>
-<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnLogRecover" class="small" title="기기에 남아 있는 실행·내보내기 데이터로 사라진 작업 기록 목록을 다시 만듭니다">기록 복구</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
+<aside class="hist" id="logp" aria-hidden="true"><div class="memo-h"><b>📋 작업 기록 · 1등이 어디서 빠졌나</b><span><select id="logRound"></select> <button id="btnLogAll" class="small">전체 회차 분석</button> <button id="btnLogTrash" class="small" title="지운 작업 기록을 되살립니다">🗑 휴지통</button> <button id="btnLogRecover" class="small" title="기기에 남아 있는 실행·내보내기 데이터로 사라진 작업 기록 목록을 다시 만듭니다">기록 복구</button> <button id="btnLogClose" class="small">닫기</button></span></div><div class="hist-b" id="logBody"></div></aside>
 <aside class="hist" id="hist" aria-hidden="true"><div class="memo-h"><b id="histTitle">기록보기</b><span><button id="btnHistMore" class="small">30회 더 보기</button> <button id="btnHistClose" class="small">닫기</button></span></div><div class="hist-b" id="histBody"></div></aside>
 <aside class="memo" id="memo" aria-hidden="true">
   <div class="memo-h"><b>📒 참고 메모</b><button id="btnMemoClose" class="small">닫기</button></div>
@@ -1463,10 +1463,7 @@ function logRun(snap, total, names){ if(REPLAY) return; try{
 function logExport(useSel, cnt){ try{ if(!RES) return; const r=RES.round, L=logList(r), id=Date.now(), max=300000;
   if(cnt<=max){ const f=new Uint8Array(cnt*6); let j=0; forEachView((i,d,o)=>{ if(useSel&&!isSel(i)) return; for(let q=0;q<6;q++) f[j++]=d[o+q]; }); IDB.put(`loge:${r}:${id}`, f); }
   bkMark(); L.push({k:'export', t:id, n:cnt, sel:useSel, view:VIEW, stored:cnt<=max}); save(); }catch(e){ console.warn('log', e); } }
-function logPrune(){ const rs=Object.keys(ST.log||{}).map(Number).sort((a,b)=>b-a); const keep=new Set(rs.slice(0,30));
-  rs.forEach(r=>{ if(!keep.has(r)) delete ST.log[r]; });
-  const old=rs.slice(12); if(!old.length) return; // 묶음 데이터는 최근 12회차만
-  Object.keys(ST.logB||{}).forEach(k=>{ const r=+k.split(':')[1]; if(old.includes(r)){ delete ST.logB[k]; IDB.del(k); } }); }
+function logPrune(){ /* 1.0.58: 작업 기록은 모두 보존(자동 정리 안 함) */ }
 async function logSnap(r,e){ const s=await IDB.get(`log:${r}:${e.t}`); if(!s) return null;
   for(const x of s.act){ if(x.fref){ x.flat=await IDB.get(x.fref); if(!x.flat) x.lost=true; } } return s; }
 function bestRank(flat,W,b){ const S=new Set(W); let best=0; const cnt=[0,0,0,0,0,0]; for(let i=0;i<flat.length;i+=6){ let m=0,hb=false; for(let j=0;j<6;j++){ if(S.has(flat[i+j])) m++; if(flat[i+j]===b) hb=true; } const rk=m===6?1:m===5&&hb?2:m===5?3:m===4?4:m===3?5:0; if(rk){ cnt[rk]++; if(!best||rk<best) best=rk; } } return {best,cnt}; }
@@ -1501,7 +1498,7 @@ async function renderLog(r){ $('logBody').innerHTML='<div class="muted">분석 �
       return `<tr class="${x.fails&&x.fails.length?'lfail':''}">${cb}<td>${n}</td><td>${tm}</td><td>실행</td><td>${e.n>=0?e.n.toLocaleString()+'개':'<span class="muted">복구됨(수 모름)</span>'}</td><td style="text-align:left;font-size:11.5px">${x.diff}</td><td>${st}</td></tr>`; }
     return `<tr>${cb}<td></td><td>${tm}</td><td>내보내기</td><td>${e.n.toLocaleString()}개</td><td style="text-align:left;font-size:11.5px">${e.view==='inv'?'반대 후보군':'결과 조합'} ${e.sel?'선택한 것':'전체'} txt${e.stored?'':' (30만 개 초과라 번호는 저장 안 함)'}</td><td>${A.W&&x.rank?rankTxt(x.rank):'-'}</td></tr>`; }).join('');
   const tk=A.ticket?`<div style="margin-top:10px"><b>구매 용지</b> ${A.ticket.n}게임 · ${rankTxt(A.ticket)}</div>`:'';
-  const tb=`<div class="logtools" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px"><button class="small" id="logJunk" title="같은 조건 다시 실행·결과 0개·똑같은 내보내기 반복을 골라 체크합니다">불필요한 것 고르기</button><button class="small" id="logDelSel">선택 삭제</button><button class="small" id="logDelRound">${r}회 기록 전체 삭제</button><button class="small" id="logDelAll">모든 회차 기록 삭제</button><span class="muted" id="logToolMsg" style="font-size:11.5px;align-self:center"></span></div>`;
+  const tb=`<div class="logtools" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px"><button class="small" id="logJunk" title="같은 조건 다시 실행·결과 0개·똑같은 내보내기 반복을 골라 체크합니다">불필요한 것 고르기</button><button class="small" id="logDelSel">선택 삭제</button><button class="small" id="logDelRound">${r}회 기록 전체 삭제</button><button class="small" id="logDelAll">모든 회차 기록 삭제</button><button class="small" id="logTrash">🗑 휴지통 (${(ST.logTrash||[]).length})</button><span class="muted" id="logToolMsg" style="font-size:11.5px;align-self:center"></span></div>`;
   $('logBody').innerHTML=head+tb+`<table class="ht ltab"><tr><th><input type="checkbox" id="logSelAll" title="모두 선택"></th><th>#</th><th>시각</th><th>행동</th><th>결과</th><th>바뀐 점 (직전 실행 대비)</th><th>1등</th></tr>${tr}</table>`+tk
     +`<div class="muted" style="font-size:11.5px;margin-top:8px">1등 칸: 그 실행의 조건·필터설정에 실제 1등 번호를 넣어 본 결과. ✗면 아래 적힌 조건이 1등을 뺀 것 · 묶음 조건(결과조합·반대후보군)도 그때 저장한 묶음으로 확인</div>`; }
 async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석 중…</div>';
@@ -1519,7 +1516,7 @@ async function renderLogAll(){ $('logBody').innerHTML='<div class="muted">분석
 
 /* ---------- 작업 기록 복구 (1.0.56) ---------- */
 async function logRecover(){ const ks=(await IDB.keys()).map(String).filter(k=>/^loge?:\d+:\d+$/.test(k)); ST.log=ST.log||{}; ST.logB=ST.logB||{};
-  const have=new Set(); Object.keys(ST.log).forEach(r=>ST.log[r].forEach(e=>have.add((e.k==='run'?'log:':'loge:')+r+':'+e.t)));
+  const have=new Set(); Object.keys(ST.log).forEach(r=>ST.log[r].forEach(e=>have.add((e.k==='run'?'log:':'loge:')+r+':'+e.t))); (ST.logTrash||[]).forEach(x=>have.add((x.e.k==='run'?'log:':'loge:')+x.r+':'+x.e.t));
   let add=0; const rounds=new Set();
   for(const k of ks){ if(have.has(k)) continue; const [kind,rs,ts]=k.split(':'), r=+rs, tt=+ts; const v=await IDB.get(k); if(!v) continue;
     if(kind==='log'){ const fsv=v.fsv||{}; (v.act||[]).forEach(x=>{ if(x.fref) ST.logB[x.fref]=1; });
@@ -1538,18 +1535,29 @@ function logJunkIdx(r){ const L=(ST.log||{})[r]||[], out=[]; let prev=null, prev
       if(e.n) prev=e; }
     else if(e.k==='export'){ if(!e.n) out.push(i); else if(prevE && prevE.n===e.n && prevE.view===e.view && !!prevE.sel===!!e.sel) out.push(L.indexOf(prevE)); prevE=e; } });
   return [...new Set(out)]; }
-function logDelEntries(r, idxs){ const L=(ST.log||{})[r]; if(!L) return 0; const del=new Set(idxs); let n=0;
-  ST.log[r]=L.filter((e,i)=>{ if(!del.has(i)) return true; n++; IDB.del((e.k==='run'?'log:':'loge:')+r+':'+e.t); return false; });
-  if(!ST.log[r].some(e=>e.k==='run')) Object.keys(ST.logB||{}).forEach(k=>{ if(+k.split(':')[1]===r){ delete ST.logB[k]; IDB.del(k); } });
+function logDelEntries(r, idxs){ const L=(ST.log||{})[r]; if(!L) return 0; const del=new Set(idxs); let n=0; ST.logTrash=ST.logTrash||[]; const at=Date.now();
+  ST.log[r]=L.filter((e,i)=>{ if(!del.has(i)) return true; n++; ST.logTrash.push({r:+r, e, at}); return false; });
   if(!ST.log[r].length) delete ST.log[r]; if(n) bkMark(); save(); return n; }
-function logDelAllRounds(){ let n=0; Object.keys(ST.log||{}).forEach(r=>{ n+=logDelEntries(+r, ST.log[r].map((e,i)=>i)); }); Object.keys(ST.logB||{}).forEach(k=>{ delete ST.logB[k]; IDB.del(k); }); ST.log={}; save(); return n; }
+function logDelAllRounds(){ let n=0; Object.keys(ST.log||{}).forEach(r=>{ n+=logDelEntries(+r, ST.log[r].map((e,i)=>i)); }); ST.log={}; save(); return n; }
+function logTrashRestore(filterR){ const T=ST.logTrash||[]; let n=0; ST.logTrash=T.filter(x=>{ if(filterR!=null && x.r!==filterR) return true; const L=logList(x.r); if(!L.some(e=>e.t===x.e.t)) L.push(x.e); n++; return false; });
+  Object.keys(ST.log).forEach(r=>ST.log[r].sort((a,b)=>a.t-b.t)); if(n){ bkMark(); save(); } return n; }
+function logTrashPurge(){ const T=ST.logTrash||[]; T.forEach(x=>IDB.del((x.e.k==='run'?'log:':'loge:')+x.r+':'+x.e.t)); const n=T.length; ST.logTrash=[];
+  Object.keys(ST.logB||{}).forEach(k=>{ const r=+k.split(':')[1]; if(!((ST.log||{})[r]||[]).some(e=>e.k==='run')){ delete ST.logB[k]; IDB.del(k); } }); if(n){ bkMark(); save(); } return n; }
+function logTrashHtml(){ const T=ST.logTrash||[]; if(!T.length) return '<div class="muted">휴지통이 비어 있습니다.</div>';
+  const by={}; T.forEach(x=>{ (by[x.r]=by[x.r]||[]).push(x); });
+  return `<div style="margin:4px 0 8px"><b>🗑 휴지통</b> <span class="muted">지운 작업 기록 ${T.length}건 — 데이터는 그대로 남아 있어 언제든 되살릴 수 있습니다</span></div>
+    <table class="ht"><tr><th>회차</th><th>건수</th><th>지운 때</th><th></th></tr>${Object.keys(by).map(Number).sort((a,b)=>b-a).map(r=>{ const xs=by[r], tm=new Date(Math.max(...xs.map(x=>x.at))).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      return `<tr><td>${r}회</td><td>실행 ${xs.filter(x=>x.e.k==='run').length} · 내보내기 ${xs.filter(x=>x.e.k!=='run').length}</td><td>${tm}</td><td><button class="small primary" data-trr="${r}">되살리기</button></td></tr>`; }).join('')}</table>
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="small primary" id="logTrRestAll">모두 되살리기</button><button class="small" id="logTrPurge">휴지통 비우기(완전 삭제)</button></div>`; }
 function logArm(b,msg){ if(b.dataset.armed){ delete b.dataset.armed; return true; } b.dataset.armed='1'; const o=b.textContent; b.textContent=msg; setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent=o; } },4000); return false; }
 function logReopen(r){ const keep=r; openLog(); const has=[...$('logRound').options].some(o=>+o.value===keep); if(has){ $('logRound').value=String(keep); renderLog(keep); } }
+document.getElementById('btnLogTrash').addEventListener('click', ()=>{ $('logBody').innerHTML=logTrashHtml(); });
 document.getElementById('logBody').addEventListener('change', e=>{ if(e.target.id==='logSelAll') $('logBody').querySelectorAll('input[data-li]').forEach(c=>c.checked=e.target.checked); });
-document.getElementById('logBody').addEventListener('click', e=>{ const id=e.target.id, r=+$('logRound').value; if(!id) return;
+document.getElementById('logBody').addEventListener('click', e=>{ const id=e.target.id, r=+$('logRound').value; if(!id && !e.target.dataset.trr) return;
   if(id==='logJunk'){ const J=logJunkIdx(r); $('logBody').querySelectorAll('input[data-li]').forEach(c=>c.checked=J.includes(+c.dataset.li)); $('logToolMsg').textContent=J.length?`불필요한 기록 ${J.length}건을 체크했습니다. 확인 후 [선택 삭제]를 누르세요`:'불필요한 기록이 없습니다'; }
   else if(id==='logDelSel'){ const s=[...$('logBody').querySelectorAll('input[data-li]:checked')].map(c=>+c.dataset.li); if(!s.length) return toast('지울 기록을 체크하세요'); if(!logArm(e.target,`${s.length}건 삭제? 한 번 더`)) return; const n=logDelEntries(r,s); toast(`작업 기록 ${n}건을 지웠습니다`); logReopen(r); }
   else if(id==='logDelRound'){ const L=(ST.log||{})[r]||[]; if(!L.length) return toast('지울 기록이 없습니다'); if(!logArm(e.target,`${r}회 ${L.length}건 모두 삭제? 한 번 더`)) return; const n=logDelEntries(r,L.map((x,i)=>i)); toast(`${r}회 작업 기록 ${n}건을 지웠습니다`); logReopen(r); }
+    else if(id==='logTrash'||id==='logTrRestAll'||id==='logTrPurge'||e.target.dataset.trr){ if(id==='logTrRestAll'){ const k=logTrashRestore(null); toast(`작업 기록 ${k}건을 되살렸습니다`); logReopen(r); return; } if(id==='logTrPurge'){ if(!logArm(e.target,'정말 완전 삭제? 한 번 더')) return; const k=logTrashPurge(); toast(`휴지통 ${k}건을 완전히 지웠습니다`); } if(e.target.dataset.trr){ const rr=+e.target.dataset.trr, k=logTrashRestore(rr); toast(`${rr}회 작업 기록 ${k}건을 되살렸습니다`); logReopen(rr); return; } $('logBody').innerHTML=logTrashHtml(); }
   else if(id==='logDelAll'){ if(!Object.keys(ST.log||{}).length) return toast('지울 기록이 없습니다'); if(!logArm(e.target,'모든 회차 기록 삭제? 한 번 더')) return; const n=logDelAllRounds(); toast(`모든 작업 기록 ${n}건을 지웠습니다`); logReopen(r); } });
 
 /* ---------- 절차 저장 · 과거 회차로 돌려보기 (1.0.39) ---------- */
@@ -2493,13 +2501,14 @@ $('btnRsDel').addEventListener('click', ()=>{ const r=+$('rsSel').value; if(!ST.
 /* ---------- 기록 보존 · 자동 백업 (1.0.57) ---------- */
 // 중요한 기록(작업기록·회차별 저장·절차·직접입력·메모)을 IndexedDB에도 따로 보관 → 브라우저 저장공간이 부족해도 안 사라짐
 var KEEP_T=null, KEEP_DIRTY=false, PERSIST=null, BK_T=null, BK_DIR=null, BK_PERM='', BK_BUSY=false;
-function keepSnap(){ const o={at:Date.now()}; ['log','logB','rsaves','procs','procDef','proc','eok','mock','ticketText','added','memo','notes','myFeats','bkDirty','bkAt'].forEach(k=>{ if(ST[k]!==undefined) o[k]=ST[k]; }); return o; }
+function keepSnap(){ const o={at:Date.now()}; ['log','logB','logTrash','rsaves','procs','procDef','proc','eok','mock','ticketText','added','memo','notes','myFeats','bkDirty','bkAt'].forEach(k=>{ if(ST[k]!==undefined) o[k]=ST[k]; }); return o; }
 function keepSave(){ KEEP_DIRTY=true; clearTimeout(KEEP_T); KEEP_T=setTimeout(keepFlush,300); }
 async function keepFlush(){ clearTimeout(KEEP_T); KEEP_T=null; let ok=false; try{ ok=await IDB.put('keep', keepSnap()); }catch(e){} if(ok) KEEP_DIRTY=false; bkBar(); if((ST.bkDirty||0)>0) bkSchedule(); }
 async function keepMerge(){ let add=0; try{ const m=await IDB.get('keep'); if(m){
     if(m.log){ ST.log=ST.log||{}; for(const r in m.log){ const L=ST.log[r]=ST.log[r]||[], ts=new Set(L.map(e=>e.t)); (m.log[r]||[]).forEach(e=>{ if(!ts.has(e.t)){ L.push(e); add++; } }); L.sort((a,b)=>a.t-b.t); } }
     ['logB','rsaves','procs','eok','mock','ticketText','added','notes'].forEach(k=>{ const o=m[k]; if(o&&typeof o==='object'&&!Array.isArray(o)){ ST[k]=ST[k]||{}; for(const x in o) if(!(x in ST[k])){ ST[k][x]=o[x]; add++; } } });
     if(!ST.memo && m.memo){ ST.memo=m.memo; add++; }
+    if(Array.isArray(m.logTrash)){ ST.logTrash=ST.logTrash||[]; const hv=new Set(ST.logTrash.map(x=>x.r+':'+x.e.t)); Object.keys(ST.log||{}).forEach(r=>ST.log[r].forEach(e=>hv.add(r+':'+e.t))); m.logTrash.forEach(x=>{ if(!hv.has(x.r+':'+x.e.t)){ ST.logTrash.push(x); add++; } }); }
     if((m.bkDirty||0)>(ST.bkDirty||0)) ST.bkDirty=m.bkDirty; } }catch(e){}
   if(add){ save(); try{ renderRs(); renderCards(); }catch(e){} toast(`기기에 따로 보관된 기록 ${add}건을 되살렸습니다`); } else keepSave(); bkBar(); }
 function bkMark(){ ST.bkDirty=(ST.bkDirty||0)+1; }
